@@ -225,6 +225,23 @@ button.pf-link { background: none; border: 0; padding: 0; color: var(--indigo); 
 .pf-video-thumb:hover .pf-play { transform: scale(1.06); }
 .pf-video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
 .pf-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* asking about a moment in the video (live/video) */
+.pf-video-api { position: absolute; inset: 0; }
+.pf-moment { margin-top: 10px; display: grid; gap: 10px; }
+.pf-moment-bar { gap: 10px; align-items: center; }
+.pf-moment-log { max-height: 420px; overflow-y: auto; display: grid; gap: 8px; padding: 10px; border-radius: 14px; background: #fff; border: 1px solid var(--line); overscroll-behavior: contain; }
+.pf-moment-form { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: #fff; border: 1px solid #D5DEF8; box-shadow: 0 10px 26px -18px rgba(11, 43, 179, .4); }
+.pf-moment-t { font-variant-numeric: tabular-nums; color: var(--indigo); }
+.pf-moment-time { width: 90px; display: inline-block; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.pf-moment-shot { gap: 8px; align-items: center; }
+.pf-moment-thumb { width: 132px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: #111; }
+.pf-moment-at { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; border: 0; background: var(--indigo-t); color: var(--deep); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; vertical-align: 1px; }
+.pf-moment-at.static { cursor: default; }
+.pf-cmsg.me .pf-moment-at { background: rgba(255, 255, 255, .22); color: inherit; }
+.pf-moment-basis { margin: 8px 0 0; color: var(--muted); border-left: 3px solid var(--leaf); padding-left: 8px; }
+.pf-moment-basis.weak { border-left-color: var(--marigold); }
+.pf-moment-rewatch { margin-top: 8px; display: inline-flex; gap: 6px; align-items: center; text-decoration: none; }
+@media (max-width: 640px) { .pf-moment-log { max-height: 60vh; } .pf-moment-bar .pf-small.pf-muted { display: none; } }
 .pf-judged { padding: 12px 14px; border-radius: 12px; background: #F7F9FF; border: 1px solid #E1E8FB; margin-bottom: 8px; }
 @media (max-width: 700px) { .pf-video { padding: 8px; } .pf-play { width: 52px; height: 52px; } }
 

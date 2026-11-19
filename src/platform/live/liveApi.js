@@ -123,6 +123,11 @@ export const coachApi = {
   focusStart: body => coach('post', '/focus', body),
   focusFinish: (id, body) => coach('post', `/focus/${id}/finish`, body)
 };
+/** Asking about a moment in a lesson video (students): the coach, focused on one video step. The server checks everything. */
+export const videoApi = {
+  open: unitId => api.post(`/v2/me/videos/${encodeURIComponent(unitId)}/open`).then(r => r.data),
+  ask: (unitId, body) => api.post(`/v2/me/videos/${encodeURIComponent(unitId)}/ask`, body).then(r => r.data)
+};
 export const notificationsApi = {
   list: () => get('notifications'),
   read: ids => send('post', 'notifications/read', ids ? { ids } : {}),
