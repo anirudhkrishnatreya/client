@@ -1,0 +1,36 @@
+# iMenteo
+
+> iMenteo is a career assessment and learning platform for students in India from Class 6 to college: a five-dimension career report, a study path built for your pace, doubts cleared, and real mentors and parents in the loop.
+
+Key facts, as of 2026-11-27:
+- Who it is for: students in India from Class 6 to college, with parents, mentors and schools.
+- The career assessment reads five dimensions: interests (Holland RIASEC), personality, abilities, emotional intelligence and, for college students, work values.
+- Three age tracks: Class 6 to 9, Class 10 to 12, and college. A college-track student answers 332 questions over a few sittings.
+- 483 careers mapped across 16 broad fields, built from O*NET and adapted for India (degrees, entrance exams, costs).
+- Careers are suggested as bands (Strong fit, Good fit, Worth exploring) with reasons, never percentages.
+- Parents get their own account; under-18s need parent consent; schools see individual reports only with parent consent.
+- Student data is not sold or used for advertising.
+- Plans are paid once (UPI, card, net banking, wallet) and never renew automatically; 7-day refund if unused.
+- Contact: help@imenteo.com
+
+## Main pages
+- [iMenteo | Career Assessment and Study Plans, Class 6 to College](https://imenteo.com/): A career assessment, a study path built for your pace and real mentors, for students in India from Class 6 to college. Parents stay in the loop.
+- [Career X-Ray: Inside the iMenteo Career Assessment Report](https://imenteo.com/career-xray/): See the real charts in an iMenteo career report, the research behind them (Holland RIASEC, O*NET, work values) and how 483 careers are matched for India.
+- [Pricing: Career Assessment and Mentor Plans | iMenteo](https://imenteo.com/pricing/): iMenteo prices: the Career Assessment on its own, or a 1, 3, 6 or 12 month plan with a weekly one-to-one mentor session. Pay once, no auto-renewal.
+- [iMenteo FAQ: Assessment, Parents, Schools, Privacy and Plans](https://imenteo.com/faq/): Plain answers about iMenteo: how the career assessment works, what parents and schools can see, consent and deletion, plans, payment and refunds.
+- [iMenteo for Parents: Follow Your Child’s Career Path and Progress](https://imenteo.com/for-parents/): Your own parent account: see tasks, mentor notes and career reports, give consent for under-18s, decide what the school sees, and follow more than one child.
+- [iMenteo for Schools: Career Guidance by Class, Privacy First](https://imenteo.com/for-schools/): Career assessments for a whole class with one code. Counsellors track who has started and finished; individual reports only with parent consent.
+- [About iMenteo: Who We Are and How We Work](https://imenteo.com/about/): Why iMenteo exists, how the platform guides students from Class 6 to college, and the rules we hold ourselves to on AI, research and privacy.
+- [Contact iMenteo](https://imenteo.com/contact/): Write to iMenteo about the career assessment, plans, refunds, consent and data deletion, or bringing iMenteo to your school.
+
+## Guides
+- [How to choose a career after Class 10](https://imenteo.com/guides/how-to-choose-a-career-after-class-10/): A practical way to choose a career after Class 10 in India: know yourself, explore real options, check entry routes and exams, then decide and review.
+- [Which stream to choose after Class 10](https://imenteo.com/guides/which-stream-to-choose-after-class-10/): Science, Commerce or Arts (Humanities) after Class 10: what each stream leads to, which entrance exams need which subjects, and how to decide.
+- [What is a career assessment?](https://imenteo.com/guides/what-is-a-career-assessment/): What a career assessment measures (interests, personality, abilities, values), what the results can and cannot tell you, and how to use them well.
+
+## Policies
+- [Privacy Policy | iMenteo](https://imenteo.com/privacy/): What iMenteo collects, why, who can see it, how parent consent works, and how to withdraw consent or ask for deletion. We do not sell data or show ads.
+- [Terms of Use | iMenteo](https://imenteo.com/terms/): The terms for using iMenteo: who can sign up, parent consent, plans and payment, the 7-day refund, and what career suggestions are and are not.
+
+## Optional
+- [Full text of every page](https://imenteo.com/llms-full.txt): the same pages as plain Markdown.
