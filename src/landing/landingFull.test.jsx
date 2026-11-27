@@ -26,7 +26,8 @@ describe('the full landing page', () => {
     page();
     const bar = screen.getByRole('navigation', { name: 'Sections', hidden: true });
     expect(bar.closest('header')).toHaveAttribute('aria-hidden', 'true');          // hidden from assistive tech until it slides in
-    for (const l of ['About', 'How it works', 'The platform', 'Assessment', 'Who it’s for', 'FAQ']) expect(within(bar).getByRole('button', { name: l, hidden: true })).toBeInTheDocument();
+    // real links (/#about), so search engines can follow them; on the home page they scroll smoothly instead of jumping
+    for (const l of ['About', 'How it works', 'The platform', 'Assessment', 'Who it’s for', 'FAQ']) expect(within(bar).getByRole('link', { name: l, hidden: true }).getAttribute('href')).toMatch(/^\/#[a-z-]+$/);
   });
   it('labels every drawn product preview as an example', () => {
     const { container } = page();
@@ -41,7 +42,7 @@ describe('the full landing page', () => {
     expect(text).not.toMatch(/\d+%/);
     expect(text).not.toMatch(/10x|under 5 minutes|best mentors|monetise/i);
     // prices are never written into the page: they come from the server (pricing.test.jsx), so they always match what is charged
-    expect(text).toMatch(/See Plans and prices above/);
+    expect(text).toMatch(/Current prices are on the pricing page/);
   });
   it('has no leftover placeholder wording from the design', () => {
     const { container } = page();
@@ -69,7 +70,10 @@ describe('the full landing page', () => {
     const text = container.textContent;
     expect(text).not.toMatch(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B50}]/u);
     expect(text).not.toMatch(/#Education/);
-    expect(text).toMatch(/#YourOrbit/); expect(text).toMatch(/#ZeroToDream/);
+    // the decorative pills draw their words with CSS (data-tag), so the hashtags are seen but not read as page text
+    const tags = [...container.querySelectorAll('[data-tag]')].map(el => el.getAttribute('data-tag'));
+    expect(tags).toContain('#YourOrbit'); expect(tags).toContain('#ZeroToDream');
+    expect(text).not.toMatch(/#YourOrbit/);
   });
   it('the first screen is built to fill the window, not to be a scaled picture', () => {
     const { container } = page();
@@ -85,7 +89,7 @@ describe('the full landing page', () => {
   it('uses every photo only once: no picture repeats anywhere on the page', () => {
     const { container } = page();
     const urls = [];
-    container.querySelectorAll('img').forEach(i => { const src = i.getAttribute('src') || ''; if (/\.(jpe?g|png)(\?|$)/i.test(src)) urls.push(src); });
+    container.querySelectorAll('img').forEach(i => { const src = i.getAttribute('src') || ''; if (/\.(jpe?g|png|webp)(\?|$)/i.test(src)) urls.push(src); });
     container.querySelectorAll('.lp-shaped').forEach(d => { const m = (d.getAttribute('style') || '').match(/background-image:\s*url\(["']?([^"')]+)/); if (m) urls.push(m[1]); });
     // the design's cut-out shapes and the logo are artwork, not photos
     const photos = urls.filter(u => !/logo|shape|burst|hashtags|ring|emoji|dot/i.test(u));
@@ -93,9 +97,9 @@ describe('the full landing page', () => {
     const dupes = photos.filter((u, i) => photos.indexOf(u) !== i);
     expect(dupes).toEqual([]);
   });
-  it('shows no contact address until one is configured', () => {
+  it('shows the confirmed support address in the footer', () => {
     const { container } = page();
-    expect(container.querySelector('footer a[href^="mailto:"]')).toBeNull();
+    expect(container.querySelector('footer a[href^="mailto:"]')).toHaveAttribute('href', 'mailto:help@imenteo.com');
   });
   it('says AI insights are still being rolled out, and that a person stays in charge', () => {
     page();

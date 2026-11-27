@@ -34,7 +34,7 @@ const List = ({ items, two }) => <ul className={`pb-list${two ? ' two' : ''}`}>{
  * Plans and prices, the same on the home page and in My plan: one plan card with a length switch (1, 3, 6 or 12 months), and the
  * Career Assessment on its own. `cta(product, className)` draws the button, so each place decides what choosing does.
  */
-export default function PriceBoard({ products, quotes = {}, initial, cta, gstRegistered = false, footnote }) {
+export default function PriceBoard({ products, quotes = {}, initial, cta, gstRegistered = false, footnote, titleAs: Title = 'h3' }) {
   const plans = products.filter(p => p.kind === 'plan').sort((a, b) => a.months - b.months);
   const assessment = products.find(p => p.kind === 'assessment');
   const first = plans.find(p => p.id === initial) || plans.find(p => p.highlight) || plans[0];
@@ -48,7 +48,7 @@ export default function PriceBoard({ products, quotes = {}, initial, cta, gstReg
         {p && (
           <article className="pb-plan" aria-label="iMenteo Plan">
             <span className="pb-kicker">iMenteo Plan</span>
-            <h3 className="pb-title">The whole journey, with a mentor every week</h3>
+            <Title className="pb-title">The whole journey, with a mentor every week</Title>
             <div className="pb-seg" role="group" aria-label="Plan length">
               {plans.map(x => {
                 const s = savingVsMonthly(plans, x);
@@ -74,7 +74,7 @@ export default function PriceBoard({ products, quotes = {}, initial, cta, gstReg
         {assessment && (
           <article className="pb-one" aria-label={assessment.name}>
             <span className="pb-kicker">Just the assessment</span>
-            <h3 className="pb-title">{assessment.name}</h3>
+            <Title className="pb-title">{assessment.name}</Title>
             <Price p={assessment} quote={quotes[assessment.id]} />
             <p className="pb-sub">One time. Yours to keep, with a copy for a parent.</p>
             <List items={assessment.includes} />

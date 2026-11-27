@@ -5,10 +5,12 @@ import { MemoryRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext';
 import LandingPage from './LandingPage';
 import CareerXray from './CareerXray';
+import SeoManager from '../seo/SeoManager';
 
 const app = path => render(
   <MemoryRouter initialEntries={[path]}>
     <AuthProvider>
+      <SeoManager />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/career-xray" element={<CareerXray />} />
@@ -22,7 +24,7 @@ describe('the landing page links to the Career X-Ray', () => {
   it('has it in the main nav, the footer, and next to the career assessment pitch', () => {
     app('/');
     expect(screen.getAllByRole('link', { name: 'Career X-Ray' }).length).toBeGreaterThan(0);
-    expect(screen.getByRole('link', { name: /See your Career X-Ray/ })).toHaveAttribute('href', '/career-xray');
+    expect(screen.getByRole('link', { name: /See your Career X-Ray/ })).toHaveAttribute('href', '/career-xray/');
   });
   it('clicking it from the nav opens the page', async () => {
     const user = userEvent.setup();
@@ -76,13 +78,14 @@ describe('Career X-Ray', () => {
     const user = userEvent.setup();
     app('/career-xray');
     Element.prototype.scrollIntoView = () => {};
-    await user.click(screen.getAllByRole('button', { name: 'The research' })[0]);
+    await user.click(screen.getAllByRole('link', { name: 'The research' })[0]);
     expect(document.getElementById('framework')).toBeInTheDocument();
   });
-  it('sets a distinct page title and restores it on leaving', () => {
-    const { unmount } = app('/career-xray');
+  it('has its own title, description and canonical link (set by the head manager from seo/site.js)', () => {
+    app('/career-xray');
     expect(document.title).toMatch(/Career X-Ray/);
-    unmount();
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://imenteo.com/career-xray/');
+    expect(document.querySelector('meta[name="description"]').getAttribute('content')).toMatch(/Holland RIASEC/);
   });
   it('offers a way to start the assessment from the page', () => {
     app('/career-xray');

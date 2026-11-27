@@ -3,8 +3,9 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  // Relative asset paths keep the production build working on GitHub Pages project URLs.
-  base: './',
+  // Absolute asset paths: the site is served from the root of imenteo.com with real paths (/about/, /platform/...),
+  // so a page at any depth must still find /assets/... (relative paths would break below the root).
+  base: '/',
   server: {
     port: 5173,
     proxy: {

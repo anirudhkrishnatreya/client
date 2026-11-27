@@ -1,11 +1,11 @@
 // What each week of the journey says, and what orbits with it. Week 1 is the Figma design; weeks 2 and 3 are drafted
 // from what the platform really does (mentor matching, weekly plan, check-ins, progress reports) and are easy to edit here.
-import card1 from '../assets/landing/card-1.png';
-import card2 from '../assets/landing/card-2.png';
-import blob1 from '../assets/landing/blob-1.png';
+import card1 from '../assets/landing/card-1.webp';
+import card2 from '../assets/landing/card-2.webp';
+import blob1 from '../assets/landing/blob-1.webp';
 import PHOTO from './photos';
-import hero2 from '../assets/landing/hero-2-shape.png';
-import hero4 from '../assets/landing/hero-4-shape.png';
+import hero2 from '../assets/landing/hero-2-shape.webp';
+import hero4 from '../assets/landing/hero-4-shape.webp';
 import iconSurvey from '../assets/landing/icon-survey.svg';
 import iconGauge from '../assets/landing/icon-gauge.svg';
 import iconReport from '../assets/landing/icon-report.svg';

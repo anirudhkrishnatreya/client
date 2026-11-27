@@ -295,5 +295,5 @@ function AccountBlock({ code }) {
     PROFILE_INCOMPLETE: 'We need your date of birth and your agreement to the terms before you can start. You can add them on the dashboard.',
     TRACK_REQUIRED: 'Choose your class or college year on the dashboard before you start.'
   }[code];
-  return <div className="v4-card"><h1 className="v4-h1">Before you start</h1><p style={{ marginBottom: 16 }}>{text}</p><a className="v4-btn" href="#/v4">Go to the dashboard</a></div>;
+  return <div className="v4-card"><h1 className="v4-h1">Before you start</h1><p style={{ marginBottom: 16 }}>{text}</p><a className="v4-btn" href="/v4">Go to the dashboard</a></div>;
 }

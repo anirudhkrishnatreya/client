@@ -12,20 +12,20 @@ import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/500.css';
 import '@fontsource/dm-sans/700.css';
 import './v2.css';
-import logo from '../assets/landing/logo.png';
+import logo from '../assets/landing/logo.webp';
 import burst from '../assets/landing/burst-red.svg';
-import hero2 from '../assets/landing/hero-2-shape.png';
-import hero3 from '../assets/landing/hero-3.png';
-import hero4 from '../assets/landing/hero-4-shape.png';
-import hero6 from '../assets/landing/hero-6-photo.png';
-import hero1 from '../assets/landing/hero-1.png';
-import hero5 from '../assets/landing/hero-5.png';
-import hero7 from '../assets/landing/hero-7.png';
-import portrait from '../assets/landing/g-portrait.png';
-import laptopMan from '../assets/landing/g-laptop-man.png';
+import hero2 from '../assets/landing/hero-2-shape.webp';
+import hero3 from '../assets/landing/hero-3.webp';
+import hero4 from '../assets/landing/hero-4-shape.webp';
+import hero6 from '../assets/landing/hero-6-photo.webp';
+import hero1 from '../assets/landing/hero-1.webp';
+import hero5 from '../assets/landing/hero-5.webp';
+import hero7 from '../assets/landing/hero-7.webp';
+import portrait from '../assets/landing/g-portrait.webp';
+import laptopMan from '../assets/landing/g-laptop-man.webp';
 
 const NAV_H = 68;
-const SIGNUP = V4_ENABLED ? '/v4/register' : '/register';
+const SIGNUP = V4_ENABLED ? '/v4/register/' : '/register/';
 const go = id => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 
 /** Fades a block in the first time it scrolls into view. Shows at once when there is no IntersectionObserver or motion is reduced. */
@@ -44,7 +44,7 @@ const Reveal = ({ as: Tag = 'div', className = '', delay = 0, children, ...rest 
 
 function useAccount() {
   const { isLoggedIn } = useAuth();
-  return isLoggedIn ? { to: PLATFORM_ENABLED ? '/platform' : '/dashboard', label: 'My dashboard', signedIn: true } : { to: '/login', label: 'Log in', signedIn: false };
+  return isLoggedIn ? { to: PLATFORM_ENABLED ? '/platform' : '/dashboard', label: 'My dashboard', signedIn: true } : { to: '/login/', label: 'Log in', signedIn: false };
 }
 
 const NAV_ITEMS = [['why', 'Why iMenteo'], ['how', 'How it works'], ['who', 'Who it’s for'], ['ai', 'Mentors + AI'], ['safety', 'Safety'], ['faq', 'FAQ']];
@@ -194,11 +194,11 @@ const ROLES = {
   students: { label: 'Students', icon: 'cap', title: 'Know what you are good at, and what to do next.', points: ['Take the career assessment at your own pace and keep your report.', 'Meet your mentor every week and leave with clear action items.', 'Track tasks and progress on your own dashboard.', 'Set a goal, even a rough one, and let it shape your weeks.'],
     cta: 'Start as a student', preview: 'student' },
   mentors: { label: 'Mentors', icon: 'users', title: 'Spend your time on the conversation, not the admin.', points: ['See your assigned students, their reports and their tasks in one place.', 'See each student’s tasks, reports and notes before you meet.', 'Record notes, set action items and choose what parents can see.', 'Spot who needs you most this week.'],
-    cta: 'Mentor sign-in', to: '/login', preview: 'mentor' },
+    cta: 'Mentor sign-in', to: '/login/', preview: 'mentor' },
   parents: { label: 'Parents', icon: 'heart', title: 'Stay in the loop without having to ask.', points: ['Your own parent account, linked from the email your child gives at sign-up.', 'See tasks, mentor session notes and career reports.', 'Confirm consent for under-18s before they begin.', 'Follow more than one child with the same login.'],
-    cta: 'Parent sign-in', to: '/login', preview: 'parent' },
+    cta: 'Parent sign-in', to: '/login/', preview: 'parent' },
   schools: { label: 'Schools', icon: 'layers', title: 'See how a class is doing, with privacy kept first.', points: ['Join with a class code, so students land in the right group.', 'Counsellors see who has started and finished, class by class.', 'Individual reports are shared only when the parent (or an adult student) agrees.', 'Class summaries appear only once enough students have finished, so no one can be singled out.'],
-    cta: 'School sign-in', to: '/login', preview: 'school' }
+    cta: 'School sign-in', to: '/login/', preview: 'school' }
 };
 
 function Preview({ kind }) {
@@ -316,7 +316,7 @@ function Final() {
         <img src={burst} alt="" aria-hidden="true" className="v2-final-burst" />
         <h2>Start with the career assessment.</h2>
         <p>Find out what fits you, then meet the mentor who can help you get there.</p>
-        <div className="v2-cta c"><Link to={acct.signedIn ? acct.to : SIGNUP} className="v2-btn lg white">{acct.signedIn ? 'Open my dashboard' : 'Get started'}<Icon name="chevronRight" size={18} /></Link>{!acct.signedIn && <Link to="/login" className="v2-btn lg outline">I already have an account</Link>}</div>
+        <div className="v2-cta c"><Link to={acct.signedIn ? acct.to : SIGNUP} className="v2-btn lg white">{acct.signedIn ? 'Open my dashboard' : 'Get started'}<Icon name="chevronRight" size={18} /></Link>{!acct.signedIn && <Link to="/login/" className="v2-btn lg outline">I already have an account</Link>}</div>
       </Reveal>
     </section>
   );
@@ -328,7 +328,7 @@ function Footer() {
       <div className="v2-wrap v2-foot-in">
         <div><img src={logo} alt="iMenteo" className="v2-foot-logo" /><p>Human mentors, AI-assisted, for students who want to turn goals into progress.</p></div>
         <nav aria-label="Footer"><b>Explore</b><button type="button" onClick={() => go('how')}>How it works</button><button type="button" onClick={() => go('who')}>Who it’s for</button><button type="button" onClick={() => go('safety')}>Safety</button><button type="button" onClick={() => go('faq')}>FAQ</button></nav>
-        <nav aria-label="Account"><b>Account</b><Link to="/login">Log in</Link><Link to={SIGNUP}>Create an account</Link></nav>
+        <nav aria-label="Account"><b>Account</b><Link to="/login/">Log in</Link><Link to={SIGNUP}>Create an account</Link></nav>
       </div>
       <div className="v2-wrap v2-foot-bot"><span>© {new Date().getFullYear()} iMenteo</span></div>
     </footer>

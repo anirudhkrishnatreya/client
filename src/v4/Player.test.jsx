@@ -255,7 +255,7 @@ describe('Player: when things go wrong', () => {
     render(<Player api={server.api} storage={localStorage} onBlocked={onBlocked} {...FAST} />);
     expect(await screen.findByRole('heading', { name: 'Before you start' })).toBeInTheDocument();
     expect(onBlocked).toHaveBeenCalledWith(code, expect.anything());
-    expect(screen.getByRole('link', { name: /dashboard/i })).toHaveAttribute('href', '#/v4');
+    expect(screen.getByRole('link', { name: /dashboard/i })).toHaveAttribute('href', '/v4');
   });
   it('a block that closed while the student was away (out of order / closed) simply reloads the state', async () => {
     const { server, user } = setup([likertBlock('interests', 1), likertBlock('next', 1)]);

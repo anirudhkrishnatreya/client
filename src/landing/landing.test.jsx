@@ -17,7 +17,7 @@ describe('landing page (desktop)', () => {
     page();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/EVERY DREAM.*HAS ITS OWN.*ORBIT/is);
     expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Log in' })[0]).toHaveAttribute('href', '/login');
+    expect(screen.getAllByRole('link', { name: 'Log in' })[0]).toHaveAttribute('href', '/login/');
     expect(screen.getAllByAltText('iMenteo').length).toBeGreaterThan(0);
   });
   it('has every week\'s words on the page, so none depend on scrolling to be readable by assistive tools', () => {
@@ -37,7 +37,7 @@ describe('landing page (phone)', () => {
     const btn = screen.getByRole('button', { name: 'Open menu' });
     expect(btn).toHaveAttribute('aria-expanded', 'false');
     btn.click();
-    expect((await screen.findAllByRole('link', { name: 'Log in' }))[0]).toHaveAttribute('href', '/login');
+    expect((await screen.findAllByRole('link', { name: 'Log in' }))[0]).toHaveAttribute('href', '/login/');
   });
 });
 

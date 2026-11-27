@@ -3,14 +3,14 @@ import { DELTA, LINE_ICONS, WEEKS } from './weeks';
 import { useMedia, useViewport } from './useFit';
 import Icon from '../platform/ui/Icon';
 import Shaped from './Shaped';
-import ring28 from '../assets/landing/ring-28.png';
-import ring29 from '../assets/landing/ring-29.png';
-import ring30 from '../assets/landing/ring-30.png';
-import ring31 from '../assets/landing/ring-31.png';
-import ring32 from '../assets/landing/ring-32.png';
-import ring33 from '../assets/landing/ring-33.png';
-import ring34 from '../assets/landing/ring-34.png';
-import ring35 from '../assets/landing/ring-35.png';
+import ring28 from '../assets/landing/ring-28.webp';
+import ring29 from '../assets/landing/ring-29.webp';
+import ring30 from '../assets/landing/ring-30.webp';
+import ring31 from '../assets/landing/ring-31.webp';
+import ring32 from '../assets/landing/ring-32.webp';
+import ring33 from '../assets/landing/ring-33.webp';
+import ring34 from '../assets/landing/ring-34.webp';
+import ring35 from '../assets/landing/ring-35.webp';
 import burstRed from '../assets/landing/burst-red.svg';
 import emojiBg from '../assets/landing/emoji-bg.svg';
 import starRed from '../assets/landing/star-red.svg';
@@ -56,7 +56,7 @@ export function applyWeek(el, w) {
 function LineIcon({ name }) {
   return <svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="#2b2b2b" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={LINE_ICONS[name].d} /></svg>;
 }
-const RowIcon = ({ item }) => (item.img ? <img src={item.img} alt="" className="lp-rowicon-img" /> : <LineIcon name={item.icon} />);
+const RowIcon = ({ item }) => (item.img ? <img loading="lazy" decoding="async" src={item.img} alt="" className="lp-rowicon-img" /> : <LineIcon name={item.icon} />);
 
 /** One week's planets: two photo cards, a blob photo, a rounded photo, emoji badges, dots, stars. They turn about the sun and stay upright. */
 function Cluster({ week, k }) {
@@ -65,17 +65,17 @@ function Cluster({ week, k }) {
   const bx = BURST_BOX.x + BURST_BOX.w / 2 - CX, by = BURST_BOX.y + BURST_BOX.h / 2 - CY;
   return (
     <div className="lp-cl" style={{ '--a': `calc(var(--g) * 1deg - ${k * DELTA}deg)`, opacity: `var(--co${k}, 0)` }} aria-hidden="true">
-      <div className="lp-it lp-card" style={{ ...place(856 - CX, 204 - CY), width: 212, height: 234 }}><img src={a.cardA} alt="" /><p>{a.captionA}</p></div>
-      <div className="lp-it lp-card blue" style={{ ...place(906 - CX, 524 - CY), width: 212, height: 234 }}><img src={a.cardB} alt="" /><p>{a.captionB}</p></div>
-      {a.blobPhoto ? <Shaped className="lp-it" photo={a.blobPhoto} mask={a.blobMask} style={{ ...place(1117 - CX, 322 - CY, 4.12), width: a.blobSize[0], height: a.blobSize[1] }} /> : <img className="lp-it" src={a.blob} alt="" style={{ ...place(1117 - CX, 322 - CY, 4.12), width: a.blobSize[0], height: a.blobSize[1] }} />}
-      <div className="lp-it lp-round" style={{ ...place(1185.4 - CX, 600.4 - CY, -8), width: 160, height: 160 }}><img src={a.round} alt="" style={{ width: '100%', left: 0, objectFit: 'cover' }} /></div>
+      <div className="lp-it lp-card" style={{ ...place(856 - CX, 204 - CY), width: 212, height: 234 }}><img loading="lazy" decoding="async" src={a.cardA} alt="" /><p>{a.captionA}</p></div>
+      <div className="lp-it lp-card blue" style={{ ...place(906 - CX, 524 - CY), width: 212, height: 234 }}><img loading="lazy" decoding="async" src={a.cardB} alt="" /><p>{a.captionB}</p></div>
+      {a.blobPhoto ? <Shaped className="lp-it" photo={a.blobPhoto} mask={a.blobMask} style={{ ...place(1117 - CX, 322 - CY, 4.12), width: a.blobSize[0], height: a.blobSize[1] }} /> : <img loading="lazy" decoding="async" className="lp-it" src={a.blob} alt="" style={{ ...place(1117 - CX, 322 - CY, 4.12), width: a.blobSize[0], height: a.blobSize[1] }} />}
+      <div className="lp-it lp-round" style={{ ...place(1185.4 - CX, 600.4 - CY, -8), width: 160, height: 160 }}><img loading="lazy" decoding="async" src={a.round} alt="" style={{ width: '100%', left: 0, objectFit: 'cover' }} /></div>
       {EMOJI_AT.map(([x, y], i) => (
-        <div key={`e${i}`} className="lp-it lp-emoji" style={{ ...place(x + 16 - CX, y + 16 - CY) }}><img src={emojiBg} alt="" /><span style={{ color: BADGE_TONES[i % 4] }}><Icon name={week.emojis[i]} size={17} stroke={2} /></span></div>
+        <div key={`e${i}`} className="lp-it lp-emoji" style={{ ...place(x + 16 - CX, y + 16 - CY) }}><img loading="lazy" decoding="async" src={emojiBg} alt="" /><span style={{ color: BADGE_TONES[i % 4] }}><Icon name={week.emojis[i]} size={17} stroke={2} /></span></div>
       ))}
-      {DOT_AT.map(([x, y], i) => <img key={`d${i}`} className="lp-it" src={dot} alt="" style={{ ...place(x + 8.5 - CX, y + 8.5 - CY), width: 17, height: 17 }} />)}
-      <img className="lp-it" src={starRed} alt="" style={{ ...place(792 + 13 - CX, 348 + 13 - CY), width: 26, height: 26 }} />
+      {DOT_AT.map(([x, y], i) => <img loading="lazy" decoding="async" key={`d${i}`} className="lp-it" src={dot} alt="" style={{ ...place(x + 8.5 - CX, y + 8.5 - CY), width: 17, height: 17 }} />)}
+      <img loading="lazy" decoding="async" className="lp-it" src={starRed} alt="" style={{ ...place(792 + 13 - CX, 348 + 13 - CY), width: 26, height: 26 }} />
       <div className="lp-it" style={{ ...place(bx, by), width: BURST_BOX.w, height: BURST_BOX.h }}>
-        {BURST.map(([src, t, r, b, l], i) => <img key={i} src={src} alt="" className="lp-burstpart" style={{ left: (l / 100) * W - BURST_BOX.x, top: (t / 100) * H - BURST_BOX.y, width: ((100 - r - l) / 100) * W, height: ((100 - t - b) / 100) * H }} />)}
+        {BURST.map(([src, t, r, b, l], i) => <img loading="lazy" decoding="async" key={i} src={src} alt="" className="lp-burstpart" style={{ left: (l / 100) * W - BURST_BOX.x, top: (t / 100) * H - BURST_BOX.y, width: ((100 - r - l) / 100) * W, height: ((100 - t - b) / 100) * H }} />)}
       </div>
     </div>
   );
@@ -86,7 +86,7 @@ function OrbitArt() {
   return (
     <>
       {RINGS.map(([src, x, y, base, f], i) => (
-        <img key={i} src={src} alt="" aria-hidden="true" className="lp-ring" style={{ left: x - 534.5, top: y - 534.5, transform: `rotate(calc(${base}deg + var(--g) * ${f}deg))` }} />
+        <img loading="lazy" decoding="async" key={i} src={src} alt="" aria-hidden="true" className="lp-ring" style={{ left: x - 534.5, top: y - 534.5, transform: `rotate(calc(${base}deg + var(--g) * ${f}deg))` }} />
       ))}
       {WEEKS.map((wk, k) => <Cluster key={k} week={wk} k={k} />)}
     </>
@@ -163,7 +163,7 @@ function Desktop({ reduced, offset }) {
   const stage = k => (
     <div className="lp-fitbox" style={{ width: W * s, height: H * s }}>
       <div className="lp-stage lp-wstage" ref={k === undefined ? scene : undefined} style={{ transform: `scale(${s})`, ...(k === undefined ? {} : staticVars(k)) }}>
-        <img className="lp-redburst" src={burstRed} alt="" aria-hidden="true" />
+        <img loading="lazy" decoding="async" className="lp-redburst" src={burstRed} alt="" aria-hidden="true" />
         {WEEKS.map((wk, i) => (k === undefined || k === i) && <WeekTextAbs key={i} week={wk} k={i} />)}
         <OrbitArt />
       </div>

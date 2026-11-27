@@ -3,17 +3,18 @@
 // v4/report/charts.js has the matching geometry), filled with made-up sample numbers — never a real student's data.
 // Every figure in the text is real, pulled from the live assessment and engine, not invented for marketing. Where something
 // is still being reviewed (India entry guidance, provisional norms), this page says so.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { PLATFORM_ENABLED } from '../platform/config';
 import { V4_ENABLED } from '../v4/config';
 import Icon from '../platform/ui/Icon';
 import { Hexagon, BarChart, Compass, PartsBars, ScaleTrack, BandPill } from '../v4/charts';
-import { Reveal, Tag, Circled, Emoji, Example } from './ExtraSections';
+import { Reveal, Tag, Circled, Emoji, Example, FooterNav } from './ExtraSections';
 import { TAGS } from './config';
+import { XRAY_FAQ } from '../seo/faqs';
 import PHOTO from './photos';
-import logo from '../assets/landing/logo.png';
+import logo from '../assets/landing/logo.webp';
 import './landing.css';
 import '../v4/report.css';
 import '@fontsource/syne/700.css';
@@ -22,13 +23,13 @@ import '@fontsource/dm-sans/400.css';
 import '@fontsource/fraunces/600.css';
 import '@fontsource/newsreader/400.css';
 
-const SIGNUP = V4_ENABLED ? '/v4/register' : '/register';
+const SIGNUP = V4_ENABLED ? '/v4/register/' : '/register/';
 const BAR_H = 64;
 const goSection = id => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 
 function useAccount() {
   const { isLoggedIn } = useAuth();
-  return isLoggedIn ? { to: PLATFORM_ENABLED ? '/platform' : '/dashboard', label: 'My dashboard', signedIn: true } : { to: '/login', label: 'Log in', signedIn: false };
+  return isLoggedIn ? { to: PLATFORM_ENABLED ? '/platform' : '/dashboard', label: 'My dashboard', signedIn: true } : { to: '/login/', label: 'Log in', signedIn: false };
 }
 
 // Sample numbers for the charts below. Made up to show the shape of a real report — not a real student's results.
@@ -45,7 +46,7 @@ function Header() {
       <div className="lp-bar-in">
         <Link to="/" className="lp-bar-logo" aria-label="iMenteo home"><img src={logo} alt="iMenteo" /></Link>
         <nav className="lp-bar-links" aria-label="Sections">
-          {QUICK.map(([id, label]) => <button key={id} type="button" onClick={() => goSection(id)}>{label}</button>)}
+          {QUICK.map(([id, label]) => <a key={id} href={`#${id}`} onClick={e => { e.preventDefault(); goSection(id); }}>{label}</a>)}
         </nav>
         <span className="lp-bar-cta">
           <Link to={acct.to} className="lp-bar-ghost">{acct.signedIn ? acct.label : 'Log in'}</Link>
@@ -82,7 +83,7 @@ function Hero() {
           <p>A clear, visual look inside your report: the graphs it draws, the research behind them, and exactly what they tell you about where you could go. Built first for students in India, with entrance exams, degree names and real costs in mind.</p>
           <div className="lpx-ctas">
             <Link to={acct.signedIn ? acct.to : SIGNUP} className="lpx-btn white">{acct.signedIn ? 'Open my dashboard' : 'Take the assessment'}<Icon name="chevronRight" size={18} /></Link>
-            <button type="button" className="lpx-btn outline" onClick={() => goSection('preview')}>See a real chart</button>
+            <a href="#preview" className="lpx-btn outline" onClick={e => { e.preventDefault(); goSection('preview'); }}>See a real chart</a>
           </div>
           <div className="lpx-xr-trust">
             <span className="lpx-xr-trust-photos">{TRUST.map((src, i) => <img key={i} src={src} alt="" />)}</span>
@@ -92,7 +93,7 @@ function Hero() {
         <HeroPreview />
       </div>
       <Reveal className="lpx-facts lpx-mc-facts">{FACTS.map(([n, t]) => <div key={n}><b>{n}</b><span>{t}</span></div>)}</Reveal>
-      <div className="lpx-mc-quick" aria-hidden="true">{QUICK.map(([id, label]) => <button key={id} type="button" onClick={() => goSection(id)}>{label}</button>)}</div>
+      <nav className="lpx-mc-quick" aria-label="On this page">{QUICK.map(([id, label]) => <a key={id} href={`#${id}`} onClick={e => { e.preventDefault(); goSection(id); }}>{label}</a>)}</nav>
     </section>
   );
 }
@@ -124,7 +125,7 @@ function Preview() {
         </Reveal>
       </div>
       <Reveal className="lpx-xr-photo-row" delay={100}>
-        <img src={PHOTO.p8055086} alt="A student going through their report with family at home" />
+        <img loading="lazy" decoding="async" src={PHOTO.p8055086} alt="A student going through their report with family at home" />
         <div><h3>Read it, download it, or get it by email</h3><p>Every student gets the full report on screen the moment they finish. It is also a PDF you can download or have emailed to you — to keep, print, or show a parent, a counsellor, or a mentor.</p>
           <Link to={acct.signedIn ? acct.to : SIGNUP} className="lpx-btn">{acct.signedIn ? 'Open my dashboard' : 'Take the career assessment'}<Icon name="chevronRight" size={18} /></Link>
         </div>
@@ -211,14 +212,8 @@ function Checks() {
 }
 
 /* ── FAQ ───────────────────────────────────────────────── */
-const FAQ = [
-  ['Is this a real psychometric assessment?', 'It is built on established frameworks from career and organisational psychology — Holland’s RIASEC model, published interest-comparison methods and work-values research — scored by a consistent, auditable engine rather than a human’s best guess.'],
-  ['What is a Holland Code?', 'A three-letter summary of your strongest interest themes, such as IRA for Investigative, Realistic and Artistic. It is the oldest and most widely used shorthand in career guidance, and your report shows yours in plain language.'],
-  ['Why don’t you show percentages for careers?', 'A percentage implies more precision than any assessment like this can honestly claim. We show a band — Strong fit, Good fit or Worth exploring — and the specific reasons behind it instead.'],
-  ['How many careers do you cover?', '483 at the moment: 480 drawn from O*NET and adapted for India, plus 3 India-specific additions not in the international database. They sit across 16 broad fields.'],
-  ['Is the India-specific guidance reviewed?', 'It is being reviewed in stages. Until a career’s entry guidance is confirmed, its page says so plainly, and we ask you to check exams and eligibility on the official sites before deciding.'],
-  ['Does the assessment ever say I am not good enough for something?', 'No. Where your abilities do not fully match a career yet, the report calls it “building” or “a stretch” and lists what to work on — the wording that would rule you out is explicitly banned from how we write results.']
-];
+// Shared with the FAQPage structured data (seo/faqs.js), so the answers shown and the schema always match.
+const FAQ = XRAY_FAQ;
 function XrFaq() {
   const [open, setOpen] = useState(0);
   return (
@@ -250,24 +245,16 @@ function XrFooter() {
   return (
     <footer className="lpx-foot" style={{ paddingBottom: 40 }}>
       <div style={{ paddingTop: 44 }}>
-        <div className="lpx-mc-foot-nav" aria-hidden="true">{QUICK.map(([id, label]) => <button key={id} type="button" onClick={() => goSection(id)}>{label}</button>)}</div>
-        <div className="lpx-foot-tags" aria-hidden="true">{TAGS.map((t, i) => <span key={t} className={`lp-chip m c${i % 4}`}>{t}</span>)}</div>
-        <div className="lpx-foot-bot" style={{ marginTop: 40 }}>
-          <span>© {new Date().getFullYear()} iMenteo. All rights reserved.</span>
-          <span className="lpx-foot-note"><Icon name="lock" size={14} />Nothing here is invented for marketing — every number is pulled from the live system.</span>
-          <Link to="/" className="lpx-top">Back to iMenteo<Icon name="chevronRight" size={16} /></Link>
-        </div>
+        <nav className="lpx-mc-foot-nav" aria-label="Sections of this page">{QUICK.map(([id, label]) => <a key={id} href={`#${id}`} onClick={e => { e.preventDefault(); goSection(id); }}>{label}</a>)}</nav>
+        <div className="lpx-foot-tags" aria-hidden="true">{TAGS.map((t, i) => <span key={t} className={`lp-chip m c${i % 4}`} data-tag={t} />)}</div>
+        <p className="lpx-foot-note" style={{ marginTop: 32, justifyContent: 'center', display: 'flex' }}><Icon name="lock" size={14} />Nothing here is invented for marketing — every number is pulled from the live system.</p>
+        <FooterNav />
       </div>
     </footer>
   );
 }
 
 export default function CareerXray() {
-  useEffect(() => {
-    const prev = document.title;
-    document.title = 'iMenteo | The Career X-Ray — see inside your report';
-    return () => { document.title = prev; };
-  }, []);
   return (
     <div className="lp xr-page" id="top">
       <Header />

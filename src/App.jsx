@@ -1,47 +1,54 @@
-import { HashRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { Suspense } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { AssessmentProvider } from './context/AssessmentContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
-
-import Landing       from './pages/Landing';
-import LandingPage   from './landing/LandingPage';
-import LandingV2     from './landing/LandingV2';
-import CareerXray from './landing/CareerXray';
-import Register      from './pages/Register';
-import Login         from './pages/Login';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword  from './pages/ResetPassword';
-import Assessment    from './pages/Assessment';
-import Results       from './pages/Results';
-import UserDashboard from './pages/UserDashboard';
-import AdminSignIn   from './admin/AdminSignIn';
-import AdminShell    from './admin/AdminShell';
-import AdminOverview from './admin/Overview';
-import AdminAi       from './admin/AiUsage';
-import AdminUsers    from './admin/Users';
-import AdminUserPage from './admin/UserDetail';
-import AdminLoop     from './admin/Loop';
-import AdminPayments from './admin/Payments';
-import AdminMentors from './admin/Mentors';
-import AdminAdmins   from './admin/Admins';
-import AdminAudit    from './admin/Audit';
-import AdminSettings from './admin/Settings';
-import { V4_ENABLED }  from './v4/config';
+import lazyPage from './lazyPage';
+import SeoManager from './seo/SeoManager';
+import ScrollManager from './site/ScrollManager';
+import { SitePages } from './site/routes';
+import LandingPage from './landing/LandingPage';
+import { V4_ENABLED } from './v4/config';
 import { PLATFORM_ENABLED } from './platform/config';
-import PlatformApp from './platform/PlatformApp';
-import V4Register      from './v4/pages/V4Register';
-import V4Dashboard     from './v4/pages/V4Dashboard';
-import V4Assessment    from './v4/pages/V4Assessment';
-import V4Results       from './v4/pages/V4Results';
-import GuardianConsent from './v4/pages/GuardianConsent';
-import VerifyEmail      from './v4/pages/VerifyEmail';
-import Unsubscribe      from './pages/Unsubscribe';
-import PublicPortfolio  from './pages/PublicPortfolio';
-import { PAY_ENABLED }  from './pay/payApi';
-import SchoolHome      from './v4/pages/SchoolHome';
-import SchoolClass     from './v4/pages/SchoolClass';
-import SchoolStudent   from './v4/pages/SchoolStudent';
-import AdminOrgs       from './v4/pages/AdminOrgs';
+import { PAY_ENABLED } from './pay/payApi';
 import { homeRouteFor } from './utils/homeRoute';
+
+// Every page except the home page is its own chunk, so a visitor to the home page downloads only the home page.
+// The public pages are preloaded before the first render (main.jsx), so they never flash blank.
+const { CareerXray } = SitePages;
+const Landing         = lazyPage(() => import('./pages/Landing'));
+const LandingV2       = lazyPage(() => import('./landing/LandingV2'));
+const Register        = lazyPage(() => import('./pages/Register'));
+const Login           = lazyPage(() => import('./pages/Login'));
+const ForgotPassword  = lazyPage(() => import('./pages/ForgotPassword'));
+const ResetPassword   = lazyPage(() => import('./pages/ResetPassword'));
+const Assessment      = lazyPage(() => import('./pages/Assessment'));
+const Results         = lazyPage(() => import('./pages/Results'));
+const UserDashboard   = lazyPage(() => import('./pages/UserDashboard'));
+const AdminSignIn     = lazyPage(() => import('./admin/AdminSignIn'));
+const AdminShell      = lazyPage(() => import('./admin/AdminShell'));
+const AdminOverview   = lazyPage(() => import('./admin/Overview'));
+const AdminAi         = lazyPage(() => import('./admin/AiUsage'));
+const AdminUsers      = lazyPage(() => import('./admin/Users'));
+const AdminUserPage   = lazyPage(() => import('./admin/UserDetail'));
+const AdminLoop       = lazyPage(() => import('./admin/Loop'));
+const AdminPayments   = lazyPage(() => import('./admin/Payments'));
+const AdminMentors    = lazyPage(() => import('./admin/Mentors'));
+const AdminAdmins     = lazyPage(() => import('./admin/Admins'));
+const AdminAudit      = lazyPage(() => import('./admin/Audit'));
+const AdminSettings   = lazyPage(() => import('./admin/Settings'));
+const PlatformApp     = lazyPage(() => import('./platform/PlatformApp'));
+const V4Register      = lazyPage(() => import('./v4/pages/V4Register'));
+const V4Dashboard     = lazyPage(() => import('./v4/pages/V4Dashboard'));
+const V4Assessment    = lazyPage(() => import('./v4/pages/V4Assessment'));
+const V4Results       = lazyPage(() => import('./v4/pages/V4Results'));
+const GuardianConsent = lazyPage(() => import('./v4/pages/GuardianConsent'));
+const VerifyEmail     = lazyPage(() => import('./v4/pages/VerifyEmail'));
+const Unsubscribe     = lazyPage(() => import('./pages/Unsubscribe'));
+const PublicPortfolio = lazyPage(() => import('./pages/PublicPortfolio'));
+const SchoolHome      = lazyPage(() => import('./v4/pages/SchoolHome'));
+const SchoolClass     = lazyPage(() => import('./v4/pages/SchoolClass'));
+const SchoolStudent   = lazyPage(() => import('./v4/pages/SchoolStudent'));
+const AdminOrgs       = lazyPage(() => import('./v4/pages/AdminOrgs'));
 
 // ── User must be logged in
 function RequireUser({ children }) {
@@ -92,6 +99,15 @@ function AppRoutes() {
       <Route path="/landing-v2" element={<LandingV2 />} />
       <Route path="/classic"  element={<Landing />} />
       <Route path="/career-xray" element={<CareerXray />} />
+      <Route path="/faq"         element={<SitePages.Faq />} />
+      <Route path="/for-parents" element={<SitePages.Parents />} />
+      <Route path="/for-schools" element={<SitePages.Schools />} />
+      <Route path="/about"       element={<SitePages.About />} />
+      <Route path="/contact"     element={<SitePages.Contact />} />
+      <Route path="/privacy"     element={<SitePages.Privacy />} />
+      <Route path="/terms"       element={<SitePages.Terms />} />
+      <Route path="/guides"      element={<SitePages.Guides />} />
+      <Route path="/guides/:slug" element={<SitePages.Guide />} />
       <Route path="/mission-control" element={<Navigate to="/career-xray" replace />} />
 
       {/* Registration / onboarding */}
@@ -129,7 +145,7 @@ function AppRoutes() {
       {/* Admin */}
       <Route path="/unsubscribe"    element={<Unsubscribe />} />
       <Route path="/p/:token"       element={<PublicPortfolio />} />
-      {PAY_ENABLED && <Route path="/pricing" element={<LandingPage focus="pricing" />} />}
+      {PAY_ENABLED && <Route path="/pricing" element={<SitePages.Pricing />} />}
       <Route path="/admin/login"    element={<AdminSignIn />} />
       <Route path="/admin/user/:id" element={<LegacyAdminUser />} />
       <Route path="/admin"          element={<RequireAdmin><AdminShell /></RequireAdmin>}>
@@ -155,9 +171,13 @@ export default function App() {
   return (
     <AuthProvider>
       <AssessmentProvider>
-        <HashRouter>
-          <AppRoutes />
-        </HashRouter>
+        <BrowserRouter>
+          <SeoManager />
+          <ScrollManager />
+          <Suspense fallback={null}>
+            <AppRoutes />
+          </Suspense>
+        </BrowserRouter>
       </AssessmentProvider>
     </AuthProvider>
   );

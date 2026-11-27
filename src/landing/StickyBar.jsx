@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { PLATFORM_ENABLED } from '../platform/config';
 import { V4_ENABLED } from '../v4/config';
-import { goSection } from './ExtraSections';
+import { SectionLink } from './ExtraSections';
 import { PAY_ENABLED } from '../pay/payApi';
-import logo from '../assets/landing/logo.png';
+import logo from '../assets/landing/logo.webp';
 
 export const BAR_H = 60;
 const ITEMS = [['about', 'About'], ['how-it-works', 'How it works'], ['get-started', 'The platform'], ['assessment', 'Assessment'], ['who', 'Who it’s for'], ...(PAY_ENABLED ? [['pricing', 'Pricing']] : []), ['faq', 'FAQ']];
@@ -28,16 +28,16 @@ export default function StickyBar() {
     IDS.forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
     return () => io.disconnect();
   }, []);
-  const signUp = V4_ENABLED ? '/v4/register' : '/register';
+  const signUp = V4_ENABLED ? '/v4/register/' : '/register/';
   return (
     <header className={`lp-bar${show ? ' show' : ''}`} style={{ height: BAR_H }} aria-hidden={!show}>
       <div className="lp-bar-in">
         <a href="#top" className="lp-bar-logo" tabIndex={show ? 0 : -1} aria-label="iMenteo, back to the top" onClick={e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}><img src={logo} alt="iMenteo" /></a>
         <nav className="lp-bar-links" aria-label="Sections">
-          {ITEMS.map(([id, label]) => <button key={id} type="button" tabIndex={show ? 0 : -1} className={active === id ? 'on' : ''} aria-current={active === id ? 'true' : undefined} onClick={() => goSection(id)}>{label}</button>)}
+          {ITEMS.map(([id, label]) => <SectionLink key={id} id={id} tabIndex={show ? 0 : -1} className={active === id ? 'on' : ''} aria-current={active === id ? 'true' : undefined}>{label}</SectionLink>)}
         </nav>
         <span className="lp-bar-cta">
-          <Link to={isLoggedIn ? (PLATFORM_ENABLED ? '/platform' : '/dashboard') : '/login'} tabIndex={show ? 0 : -1} className="lp-bar-ghost">{isLoggedIn ? 'My dashboard' : 'Log in'}</Link>
+          <Link to={isLoggedIn ? (PLATFORM_ENABLED ? '/platform' : '/dashboard') : '/login/'} tabIndex={show ? 0 : -1} className="lp-bar-ghost">{isLoggedIn ? 'My dashboard' : 'Log in'}</Link>
           {!isLoggedIn && <Link to={signUp} tabIndex={show ? 0 : -1} className="lp-bar-solid">Get started</Link>}
         </span>
       </div>

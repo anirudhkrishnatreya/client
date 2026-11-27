@@ -24,7 +24,7 @@ api.interceptors.response.use(
   err => {
     // the Career Assessment needs buying first: go to My plan with it ready (weekly-plan screens show their own "part of a plan" card instead)
     if (err.response?.status === 402 && err.response?.data?.product === 'assessment' && import.meta.env.VITE_PAY === 'on') {
-      const to = new URL(window.location.href); to.hash = '/platform/student/billing?buy=assessment'; window.location.assign(to.toString());
+      window.location.assign('/platform/student/billing?buy=assessment');
       return Promise.reject(err);
     }
     // an admin whose session ended (expired, signed out everywhere, deactivated) goes back to the admin sign-in
@@ -32,17 +32,13 @@ api.interceptors.response.use(
     if (err.response?.status === 401 && url.startsWith('/admin') && !url.startsWith('/admin/login') && localStorage.getItem('im_admin_token')) {
       localStorage.removeItem('im_admin_token');
       localStorage.removeItem('im_admin');
-      const to = new URL(window.location.href);
-      to.hash = '/admin/login?ended=1';
-      window.location.replace(to.toString());
+      window.location.replace('/admin/login?ended=1');
       return Promise.reject(err);
     }
     if (err.response?.status === 401 && err.response?.data?.code === 'TOKEN_EXPIRED') {
       localStorage.removeItem('im_user_token');
       localStorage.removeItem('im_user');
-      const redirectUrl = new URL(window.location.href);
-      redirectUrl.hash = '/login';
-      window.location.replace(redirectUrl.toString());
+      window.location.replace('/login');
     }
     return Promise.reject(err);
   }

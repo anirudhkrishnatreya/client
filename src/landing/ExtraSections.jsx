@@ -1,27 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { PLATFORM_ENABLED } from '../platform/config';
 import { V4_ENABLED } from '../v4/config';
 import Icon from '../platform/ui/Icon';
 import { CONTACT_EMAIL, TAGS } from './config';
 import { PAY_ENABLED } from '../pay/payApi';
-import hero2 from '../assets/landing/hero-2-shape.png';
-import hero4 from '../assets/landing/hero-4-shape.png';
+import { homeFaq } from '../seo/faqs';
+import hero2 from '../assets/landing/hero-2-shape.webp';
+import hero4 from '../assets/landing/hero-4-shape.webp';
 import PHOTO from './photos';
 import Shaped from './Shaped';
-import logo from '../assets/landing/logo.png';
+import logo from '../assets/landing/logo.webp';
 import burst from '../assets/landing/burst-red.svg';
 import emojiBg from '../assets/landing/g-emoji-c.svg';
 import ringWord from '../assets/landing/g-ring-10x.svg';
 import waves from '../assets/landing/p-waves.svg';
 
-const SIGNUP = V4_ENABLED ? '/v4/register' : '/register';
+const SIGNUP = V4_ENABLED ? '/v4/register/' : '/register/';
 export const goSection = id => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+
+/** A real link to a home-page section (/#faq), so search engines can follow it. On the home page it scrolls smoothly;
+ *  from any other page it opens the home page at that section. */
+export function SectionLink({ id, className, children, onDone, ...rest }) {
+  const { pathname } = useLocation();
+  const click = e => { onDone?.(); if (pathname === '/') { e.preventDefault(); goSection(id); } };
+  return <Link to={`/#${id}`} className={className} onClick={click} {...rest}>{children}</Link>;
+}
 
 function useAccount() {
   const { isLoggedIn } = useAuth();
-  return isLoggedIn ? { to: PLATFORM_ENABLED ? '/platform' : '/dashboard', label: 'My dashboard', signedIn: true } : { to: '/login', label: 'Log in', signedIn: false };
+  return isLoggedIn ? { to: PLATFORM_ENABLED ? '/platform' : '/dashboard', label: 'My dashboard', signedIn: true } : { to: '/login/', label: 'Log in', signedIn: false };
 }
 
 /** Fades a block in once, the first time it scrolls into view. Shows at once if motion is reduced or unsupported. */
@@ -39,9 +48,9 @@ export function Reveal({ className = '', delay = 0, children, ...rest }) {
 
 export const Tag = ({ children, icon, shadow = true }) => <span className={`lpx-tag${shadow ? ' shadow' : ''}`}>{icon && <Icon name={icon} size={16} stroke={2.2} />}{children}</span>;
 /** A word circled by hand, as in the design. */
-export const Circled = ({ children }) => <i className="lpx-circ"><img src={ringWord} alt="" aria-hidden="true" />{children}</i>;
+export const Circled = ({ children }) => <i className="lpx-circ"><img loading="lazy" decoding="async" src={ringWord} alt="" aria-hidden="true" />{children}</i>;
 export const TONES = ['#0f3ee4', '#d9654a', '#c98a14', '#3f8a64'];
-export const Emoji = ({ children, tone = 0 }) => <span className="lpx-emoji" aria-hidden="true"><img src={emojiBg} alt="" /><b style={{ color: TONES[tone % 4] }}><Icon name={children} size={22} stroke={2} /></b></span>;
+export const Emoji = ({ children, tone = 0 }) => <span className="lpx-emoji" aria-hidden="true"><img loading="lazy" decoding="async" src={emojiBg} alt="" /><b style={{ color: TONES[tone % 4] }}><Icon name={children} size={22} stroke={2} /></b></span>;
 export const Example = () => <span className="lpx-eg">Example</span>;
 
 /* ── Why iMenteo ───────────────────────────────────────── */
@@ -54,7 +63,7 @@ const FACTS = [['Day 1', 'to your dream, charted'], ['480+', 'careers you can ai
 export function Why() {
   return (
     <section id="about" className="lpx lpx-why" aria-label="Why iMenteo">
-      <img src={burst} alt="" aria-hidden="true" className="lpx-burst" style={{ left: 'calc(50% - 360px)', top: 8 }} />
+      <img loading="lazy" decoding="async" src={burst} alt="" aria-hidden="true" className="lpx-burst" style={{ left: 'calc(50% - 360px)', top: 8 }} />
       <Reveal className="lpx-head"><Tag icon="bulb">WHY IMENTEO</Tag><h2>Not another app.<br />An <Circled>orbit</Circled> built just for you.</h2><p>Most students jump between videos, tuition and advice with no plan stitching it together. iMenteo is the one place that carries a student from their first step to their hardest challenge: one orbit, charted to them, not to a syllabus.</p></Reveal>
       <div className="lpx-cards3">{WHY.map(([e, t, d], i) => <Reveal key={t} className="lpx-card" delay={i * 90}><Emoji tone={i}>{e}</Emoji><h3>{t}</h3><p>{d}</p></Reveal>)}</div>
       <Reveal className="lpx-facts">{FACTS.map(([n, t]) => <div key={n}><b>{n}</b><span>{t}</span></div>)}</Reveal>
@@ -76,7 +85,7 @@ export function Assessment() {
           <p>Take it at your own pace, over a few sittings. It shows where you stand today and what suits you, and it becomes the starting point of your learning path.</p>
           <div className="lpx-chips">{DIMS.map(([c, t]) => <span key={t} className={`lpx-chip ${c}`}>{t}</span>)}</div>
           <p className="lpx-small">Three tracks, so the questions fit your age: <b>Class 6 to 9</b>, <b>Class 10 to 12</b> and <b>College</b>.</p>
-          <div className="lpx-ctas"><Link to={acct.signedIn ? acct.to : SIGNUP} className="lpx-btn">{acct.signedIn ? 'Open my dashboard' : 'Take the career assessment'}<Icon name="chevronRight" size={18} /></Link><Link to="/career-xray" className="lpx-btn outline-light">See your Career X-Ray<Icon name="chevronRight" size={18} /></Link></div>
+          <div className="lpx-ctas"><Link to={acct.signedIn ? acct.to : SIGNUP} className="lpx-btn">{acct.signedIn ? 'Open my dashboard' : 'Take the career assessment'}<Icon name="chevronRight" size={18} /></Link><Link to="/career-xray/" className="lpx-btn outline-light">See your Career X-Ray<Icon name="chevronRight" size={18} /></Link></div>
         </Reveal>
         <Reveal className="lpx-report" delay={120} aria-label="An example report">
           <Example />
@@ -92,9 +101,9 @@ export function Assessment() {
 /* ── For everyone ──────────────────────────────────────── */
 const ROLES = {
   students: { label: 'Students', icon: 'cap', title: 'Learn what you need, at your own pace.', points: ['Start from where you are, whatever your level.', 'Get resources picked for you, and a path that grows as you do.', 'Ask your doubts any time and get clear answers.', 'Aim at one dream and see how far you have come.'], cta: 'Start as a student', preview: 'student' },
-  mentors: { label: 'Mentors', icon: 'users', title: 'Spend your time on the conversation, not the admin.', points: ['See your students, their reports and their tasks in one place.', 'Get AI-written summaries before you meet, and fix anything before it is shared.', 'Record notes, set action items and choose what parents can see.', 'Spot who needs you most this week.'], cta: 'Mentor sign-in', to: '/login', preview: 'mentor' },
-  parents: { label: 'Parents', icon: 'heart', title: 'Stay in the loop without having to ask.', points: ['Your own parent account, linked from the email your child gives at sign-up.', 'See tasks, mentor session notes and career reports.', 'Confirm consent for under-18s before they begin.', 'Follow more than one child with the same login.'], cta: 'Parent sign-in', to: '/login', preview: 'parent' },
-  schools: { label: 'Schools', icon: 'layers', title: 'See how a class is doing, with privacy kept first.', points: ['Join with a class code, so students land in the right group.', 'Counsellors see who has started and finished, class by class.', 'Individual reports are shared only when the parent (or an adult student) agrees.', 'Class summaries appear only once enough students have finished, so no one can be singled out.'], cta: 'School sign-in', to: '/login', preview: 'school' }
+  mentors: { label: 'Mentors', icon: 'users', title: 'Spend your time on the conversation, not the admin.', points: ['See your students, their reports and their tasks in one place.', 'Get AI-written summaries before you meet, and fix anything before it is shared.', 'Record notes, set action items and choose what parents can see.', 'Spot who needs you most this week.'], cta: 'Mentor sign-in', to: '/login/', preview: 'mentor' },
+  parents: { label: 'Parents', icon: 'heart', title: 'Stay in the loop without having to ask.', points: ['Your own parent account, linked from the email your child gives at sign-up.', 'See tasks, mentor session notes and career reports.', 'Confirm consent for under-18s before they begin.', 'Follow more than one child with the same login.'], cta: 'Parent sign-in', to: '/login/', preview: 'parent' },
+  schools: { label: 'Schools', icon: 'layers', title: 'See how a class is doing, with privacy kept first.', points: ['Join with a class code, so students land in the right group.', 'Counsellors see who has started and finished, class by class.', 'Individual reports are shared only when the parent (or an adult student) agrees.', 'Class summaries appear only once enough students have finished, so no one can be singled out.'], cta: 'School sign-in', to: '/login/', preview: 'school' }
 };
 function Preview({ kind }) {
   if (kind === 'student') return (
@@ -176,20 +185,8 @@ export function Safety() {
 }
 
 /* ── FAQ ───────────────────────────────────────────────── */
-const FAQ = [
-  ['What is iMenteo?', 'iMenteo charts the orbit from where you are to where you want to be. It finds your starting point, builds the course up, hands you what to study, answers your doubts, and tracks every step on the way.'],
-  ['Does it really handle everything?', 'Your assessment, report, goal, tasks and starting library are there today. Learning paths, doubt answering and adaptive practice are rolling out in stages, so you may see parts of it before others.'],
-  ['Who is it for?', 'Students from Class 6 to college. The assessment has three tracks: Class 6 to 9, Class 10 to 12 and college, so the questions fit the age.'],
-  ['How long does the assessment take?', 'It takes a few sittings, depending on the track. You can pause and carry on later, and your answers are saved as you go.'],
-  ['Why do you ask for a parent’s email?', 'Up to Class 12, a parent gets their own account so they can follow progress and reports. For under-18s, a parent’s consent is also needed before the student starts.'],
-  ['Who sees my results?', 'You do. Your mentor and your parent can see your report and progress. Your school only sees an individual report if your parent agrees.'],
-  ['Will AI replace teachers and mentors?', 'No. The platform handles the daily work of planning, practice and doubts. People guide the big decisions and review what the AI writes.'],
-  ...(PAY_ENABLED ? [
-    ['How much does it cost?', 'See Plans and prices above: the Career Assessment on its own, or a plan of 1, 3, 6 or 12 months with a one-to-one mentor session every week. You pay once, by UPI, card, net banking or wallet, and nothing renews on its own.'],
-    ['Can I get a refund?', 'Yes. Within 7 days of buying, if you have not started the assessment or used the plan, write to us for a full refund to the way you paid.'],
-    ['My school gave me a code. What do I do?', 'Log in, open My plan and enter the code. Your plan opens at once, with nothing to pay.']
-  ] : [['How much does it cost?', 'Pricing is still being finalised. Take the assessment first and see how it works.']])
-];
+// The questions live in seo/faqs.js, shared with the FAQPage structured data so the two always match.
+const FAQ = homeFaq(PAY_ENABLED);
 export function Faq() {
   const [open, setOpen] = useState(0);
   return (
@@ -210,19 +207,44 @@ export function FinalCta() {
   return (
     <section className="lpx lpx-final" aria-label="Get started">
       <Reveal className="lpx-final-in">
-        <img src={waves} alt="" aria-hidden="true" className="lpx-final-waves" />
-        <img src={burst} alt="" aria-hidden="true" className="lpx-final-burst" />
-        <img src={PHOTO.p5905709} alt="" aria-hidden="true" className="lpx-final-photo" />
+        <img loading="lazy" decoding="async" src={waves} alt="" aria-hidden="true" className="lpx-final-waves" />
+        <img loading="lazy" decoding="async" src={burst} alt="" aria-hidden="true" className="lpx-final-burst" />
+        <img loading="lazy" decoding="async" src={PHOTO.p5905709} alt="" aria-hidden="true" className="lpx-final-photo" />
         <h2>Start with the<br />career assessment.</h2>
         <p>Find your level and your fit. The platform builds your path from there.</p>
-        <div className="lpx-ctas"><Link to={acct.signedIn ? acct.to : SIGNUP} className="lpx-btn white">{acct.signedIn ? 'Open my dashboard' : 'Get started'}<Icon name="chevronRight" size={18} /></Link>{!acct.signedIn && <Link to="/login" className="lpx-btn outline">I already have an account</Link>}</div>
+        <div className="lpx-ctas"><Link to={acct.signedIn ? acct.to : SIGNUP} className="lpx-btn white">{acct.signedIn ? 'Open my dashboard' : 'Get started'}<Icon name="chevronRight" size={18} /></Link>{!acct.signedIn && <Link to="/login/" className="lpx-btn outline">I already have an account</Link>}</div>
       </Reveal>
     </section>
   );
 }
 
+/** The link grid and bottom line of the footer, shared by the home page and the content pages. */
+export function FooterNav() {
+  return (
+    <>
+      <div className="lpx-foot-grid lpx-foot-grid5">
+        <div className="lpx-foot-brand">
+          <img loading="lazy" decoding="async" src={logo} alt="iMenteo" className="lpx-foot-logo" width="101" height="34" />
+          <p>Career assessment, study plans and mentors for students from Class 6 to college, at their own pace.</p>
+          <ul className="lpx-trust"><li><Icon name="sparkles" size={15} />AI-powered</li><li><Icon name="users" size={15} />Real mentors</li><li><Icon name="cap" size={15} />Class 6 to college</li><li><Icon name="shield" size={15} />Privacy first</li></ul>
+        </div>
+        <nav aria-label="Explore"><b>Explore</b><SectionLink id="about">Why iMenteo</SectionLink><SectionLink id="how-it-works">How it works</SectionLink><SectionLink id="assessment">Career assessment</SectionLink><Link to="/career-xray/">Career X-Ray</Link>{PAY_ENABLED && <Link to="/pricing/">Plans and prices</Link>}<Link to="/guides/">Career guides</Link><Link to="/faq/">FAQ</Link></nav>
+        <nav aria-label="For you"><b>For you</b><SectionLink id="who">Students</SectionLink><Link to="/for-parents/">Parents</Link><Link to="/for-schools/">Schools</Link><SectionLink id="who">Mentors</SectionLink><SectionLink id="safety">Safety</SectionLink></nav>
+        <nav aria-label="Company"><b>Company</b><Link to="/about/">About iMenteo</Link><Link to="/contact/">Contact</Link><Link to="/privacy/">Privacy policy</Link><Link to="/terms/">Terms of use</Link></nav>
+        <nav aria-label="Account"><b>Account</b><Link to="/login/">Log in</Link><Link to={SIGNUP}>Create an account</Link>
+          {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>}</nav>
+      </div>
+
+      <div className="lpx-foot-bot">
+        <span>© {new Date().getFullYear()} iMenteo. All rights reserved.</span>
+        <span className="lpx-foot-note"><Icon name="lock" size={14} />We do not sell student data or use it for advertising.</span>
+        <button type="button" className="lpx-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top<Icon name="chevronDown" size={16} style={{ transform: 'rotate(180deg)' }} /></button>
+      </div>
+    </>
+  );
+}
+
 export function Footer() {
-  const to = id => () => goSection(id);
   return (
     <footer id="footer" className="lpx-foot">
       <div className="lpx-foot-hero">
@@ -232,29 +254,13 @@ export function Footer() {
           <p>An assessment to find your level, a learning path built for your pace, and a platform that keeps you on track toward your dream. That is iMenteo.</p>
         </div>
         <div className="lpx-foot-art" aria-hidden="true">
-          <Shaped photo={PHOTO.p16461275} mask={hero4} className="a" /><div className="b"><img src={PHOTO.p4126695} alt="" /></div><Shaped photo={PHOTO.p8199167} mask={hero2} className="c" position="center 30%" /><img src={PHOTO.p7972949} alt="" className="d" />
+          <Shaped photo={PHOTO.p16461275} mask={hero4} className="a" /><div className="b"><img loading="lazy" decoding="async" src={PHOTO.p4126695} alt="" /></div><Shaped photo={PHOTO.p8199167} mask={hero2} className="c" position="center 30%" /><img loading="lazy" decoding="async" src={PHOTO.p7972949} alt="" className="d" />
         </div>
       </div>
 
-      <div className="lpx-foot-tags" aria-hidden="true">{TAGS.map((t, i) => <span key={t} className={`lp-chip m c${i % 4}`}>{t}</span>)}</div>
+      <div className="lpx-foot-tags" aria-hidden="true">{TAGS.map((t, i) => <span key={t} className={`lp-chip m c${i % 4}`} data-tag={t} />)}</div>
 
-      <div className="lpx-foot-grid">
-        <div className="lpx-foot-brand">
-          <img src={logo} alt="iMenteo" className="lpx-foot-logo" />
-          <p>An orbit charted fresh for every student, from the first step to the hardest one, at their own pace.</p>
-          <ul className="lpx-trust"><li><Icon name="sparkles" size={15} />AI-powered</li><li><Icon name="users" size={15} />Real mentors</li><li><Icon name="cap" size={15} />Class 6 to college</li><li><Icon name="shield" size={15} />Privacy first</li></ul>
-        </div>
-        <nav aria-label="Explore"><b>Explore</b><button type="button" onClick={to('about')}>Why iMenteo</button><button type="button" onClick={to('how-it-works')}>How it works</button><button type="button" onClick={to('assessment')}>Career assessment</button><Link to="/career-xray">Career X-Ray</Link><button type="button" onClick={to('safety')}>Safety</button>{PAY_ENABLED && <button type="button" onClick={to('pricing')}>Plans and prices</button>}<button type="button" onClick={to('faq')}>FAQ</button></nav>
-        <nav aria-label="For you"><b>For you</b><button type="button" onClick={to('who')}>Students</button><button type="button" onClick={to('who')}>Mentors</button><button type="button" onClick={to('who')}>Parents</button><button type="button" onClick={to('who')}>Schools</button></nav>
-        <nav aria-label="Account"><b>Account</b><Link to="/login">Log in</Link><Link to={SIGNUP}>Create an account</Link>
-          {CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : <button type="button" onClick={to('faq')}>Questions? Read the FAQ</button>}</nav>
-      </div>
-
-      <div className="lpx-foot-bot">
-        <span>© {new Date().getFullYear()} iMenteo. All rights reserved.</span>
-        <span className="lpx-foot-note"><Icon name="lock" size={14} />We do not sell student data or use it for advertising.</span>
-        <button type="button" className="lpx-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top<Icon name="chevronDown" size={16} style={{ transform: 'rotate(180deg)' }} /></button>
-      </div>
+      <FooterNav />
     </footer>
   );
 }

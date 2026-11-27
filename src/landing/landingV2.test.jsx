@@ -17,7 +17,7 @@ describe('landing page v2', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Grow your future\s*& skills\s*with mentors/i);
     const cta = screen.getByRole('link', { name: /Take the career assessment/ });
     expect(cta.getAttribute('href')).toMatch(/register/);
-    screen.getAllByRole('link', { name: 'Log in' }).forEach(l => expect(l).toHaveAttribute('href', '/login'));
+    screen.getAllByRole('link', { name: 'Log in' }).forEach(l => expect(l).toHaveAttribute('href', '/login/'));
   });
   it('has the sections a visitor needs, in order, each reachable from the nav', () => {
     const { container } = page();
