@@ -34,7 +34,7 @@ function stepMarks(step, items) {
 /** When each of a step's groups is drawn: spread over most of the sentence, so the picture finishes as the words do. */
 function schedule(groups, duration) {
   const n = groups.length || 1;
-  const window = Math.min(duration * 0.85, n * 1600);
+  const window = Math.min(duration * 0.8, n * 3000);
   const slot = window / n;
   return groups.map((g, i) => {
     const paths = g.filter(m => m.kind === 'path').length || 1;
