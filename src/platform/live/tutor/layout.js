@@ -112,11 +112,11 @@ export function marksFor(item) {
         ...paths(gen.line(r.x + 12, center(r).y + size * 0.6 + (lines.length - 1) * size * 0.6, r.x + r.w - 12, center(r).y + size * 0.6 + (lines.length - 1) * size * 0.6, opt(s, { stroke: BLUE, strokeWidth: 1.4, roughness: 1.6 })))];
     }
     case 'list': {
-      const items = (item.items || []).slice(0, 4);
-      const lh = Math.min(30, (r.h - 8) / items.length);
+      const items = (item.items || []).slice(0, 7);
+      const lh = Math.min(30, (r.h - 8) / items.length), fs = Math.round(Math.min(20 * TS, lh * 0.82));
       return items.flatMap((t, i) => {
-        const y = r.y + 10 + i * lh + lh / 2;
-        return [...paths(gen.circle(r.x + 12, y - 5, 7, opt(s + i, { fill: RED, fillStyle: 'solid', stroke: RED, strokeWidth: 1 }))), textMark(r.x + 26, y, [wrap(t, charsFor(r.w - 30, 20))[0] || ''], 20, { anchor: 'start' })];
+        const y = r.y + 4 + i * lh + lh / 2 + fs * 0.3;
+        return [...paths(gen.circle(r.x + 12, y - fs * 0.32, Math.max(5, fs * 0.35), opt(s + i, { fill: RED, fillStyle: 'solid', stroke: RED, strokeWidth: 1 }))), textMark(r.x + 26, y, [wrap(t, charsFor(r.w - 30, fs))[0] || ''], fs, { anchor: 'start' })];
       });
     }
     case 'flow': {
