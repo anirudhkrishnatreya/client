@@ -32,11 +32,11 @@ const STEPS = [
 ];
 
 describe('the doodles and the board geometry', () => {
-  const server = path.resolve(__dirname, '../../../../../server/services/tutor/board.js');
+  const server = path.resolve(__dirname, '../../../../../server/services/tutor/doodles.json');
   it.skipIf(!fs.existsSync(server))('every doodle the server may ask for has a drawing here, and no others', () => {
-    const src = fs.readFileSync(server, 'utf8');
-    const list = [...src.slice(src.indexOf('const DOODLES = ['), src.indexOf('];', src.indexOf('const DOODLES = ['))).matchAll(/'([a-z_]+)'/g)].map(m => m[1]);
-    expect(list.length).toBeGreaterThan(60);
+    const lib = JSON.parse(fs.readFileSync(server, 'utf8'));
+    const list = [...lib.hand, ...Object.values(lib.subjects).flat()];
+    expect(list.length).toBeGreaterThanOrEqual(500);
     expect([...DOODLE_NAMES].sort()).toEqual([...list].sort());
   });
 
