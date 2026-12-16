@@ -111,6 +111,18 @@ function CoachTab({ studentId, name }) {
       {(d.changes || []).length > 0 && <><h4 style={{ fontSize: 15, margin: '6px 0' }}>Changes the coach made at {name}’s request</h4>
         <ul className="pf-small" style={{ marginTop: 0, paddingLeft: 18, marginBottom: 12 }}>{d.changes.slice(0, 6).map(c => <li key={c.id} className={c.undone ? 'pf-strike' : ''}>{c.lines.join('; ')}</li>)}</ul></>}
       <VideoMoments moments={d.moments} name={name} />
+      {(d.tutor || []).length > 0 && <div className="pf-tutor-mentor">
+        <h4 style={{ fontSize: 15, margin: '6px 0' }}>{name}’s whiteboard sessions with the live tutor</h4>
+        {d.tutor.slice(0, 8).map(t => (
+          <details key={t.id} className="pf-coach-read">
+            <summary><b>{t.title}</b> <span className="pf-small pf-muted">· {new Date(t.lastAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {t.turns.length} question{t.turns.length === 1 ? '' : 's'} · {t.level}</span>{t.flagged && <> <Pill tone="coral">Support</Pill></>}</summary>
+            <div className="pf-coach-log" style={{ maxHeight: 360 }}>{t.turns.map((x, i) => (
+              <div key={i}>
+                <div className="pf-cmsg me"><div className="pf-cbub">{x.asked}</div></div>
+                <div className="pf-cmsg coach"><div className="pf-cbub">{x.kind === 'lesson' ? (x.said || '…') : 'A support reply with helpline numbers (no AI).'}{x.interrupted && <span className="pf-small pf-muted"> · cut in</span>}</div></div>
+              </div>))}</div>
+          </details>))}
+      </div>}
       <p className="pf-small" style={{ marginTop: 0 }}>This week: <b>{d.week.chats}</b> chat{d.week.chats === 1 ? '' : 's'}, <b>{d.week.replies}</b> repl{d.week.replies === 1 ? 'y' : 'ies'}{kinds.length ? ` (mostly ${kinds.slice(0, 3).map(([k, n]) => `${COACH_KIND[k] || k} ${n}`).join(', ')})` : ''}.</p>
       {d.chats.length === 0 ? <Empty icon="sparkles" title="No coach chats yet">When {name} talks to the AI coach, the chats appear here, read-only.</Empty> :
         d.chats.map(c => (

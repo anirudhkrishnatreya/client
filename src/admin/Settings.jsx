@@ -31,6 +31,8 @@ export default function Settings() {
             <Row k="PDF reports" hint="PDF_REPORTS"><OnOff on={s.switches.PDF_REPORTS} /></Row>
             <Row k="Ask about a video moment" hint="VIDEO_MOMENTS"><OnOff on={s.switches.VIDEO_MOMENTS} /></Row>
             <Row k="Reading lesson videos (Gemini)" hint="VIDEO_READ"><OnOff on={s.switches.VIDEO_READ} /></Row>
+            <Row k="Live whiteboard tutor" hint="TUTOR"><OnOff on={s.switches.TUTOR} /></Row>
+            <Row k="Tutor voice" hint="TUTOR_VOICE">{{ device: 'The student’s device (free)', openai: 'OpenAI', sarvam: 'Sarvam (Indian voices)' }[s.switches.TUTOR_VOICE] || s.switches.TUTOR_VOICE || '—'}</Row>
             <Row k="Recommendation engine" hint="REC_ENGINE">{s.switches.REC_ENGINE || '—'}</Row>
           </ul></Card>
           <Card><CardHead title="AI caps" icon="sparkles" /><ul className="pf-list">
@@ -38,7 +40,7 @@ export default function Settings() {
             <Row k="Monthly spend cap" hint="LLM_MONTHLY_USD_CAP">{money(s.ai.caps.monthlyUsd)}</Row>
             <Row k="Calls per student per day" hint="LLM_STUDENT_DAILY_CALLS">{s.ai.caps.studentDailyCalls}</Row>
             <Row k="Spend alert email">{s.ai.alertEmail ? 'Set' : <Pill tone="gold">Not set</Pill>}</Row>
-            <Row k="Providers">{[s.ai.providers.openai && 'OpenAI', s.ai.providers.anthropic && 'Anthropic', s.ai.providers.gemini && 'Gemini (videos only)'].filter(Boolean).join(', ') || 'None'}</Row>
+            <Row k="Providers">{[s.ai.providers.openai && 'OpenAI', s.ai.providers.anthropic && 'Anthropic', s.ai.providers.gemini && 'Gemini (videos only)', s.ai.providers.sarvam && 'Sarvam (voice)'].filter(Boolean).join(', ') || 'None'}</Row>
             <Row k="Models">{s.ai.models.openai.small} · {s.ai.models.openai.large}</Row>
           </ul></Card>
           <Card><CardHead title="Services" icon="layers" /><ul className="pf-list">

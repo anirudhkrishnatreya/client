@@ -4,6 +4,7 @@ import { Icon, Pill } from '../../ui/kit';
 import { coachApi, videoApi, errMessage } from '../liveApi';
 import Markdown from '../coach/Markdown';
 import { canCapture, captureFrame, fileToShot, mmss, parseTime } from './youtube';
+import { TUTOR_ENABLED } from '../tutor/config';
 
 // "Ask about this moment": the student pauses the lesson video and asks about what is being explained right then. The server
 // answers from what the video says and shows around that second (once the coach has watched it), from a screenshot when they
@@ -27,7 +28,7 @@ function readingNote(tl) {
   return 'The coach hasn’t watched this video, so add a screenshot for an exact answer.';
 }
 
-function Reply({ m, chatId, onChat, onSeek, onAgain, last }) {
+function Reply({ m, chatId, unitId, asked, onChat, onSeek, onAgain, last }) {
   const [err, setErr] = useState('');
   const rate = async v => { setErr(''); try { onChat((await coachApi.feedback(chatId, m.i, m.feedback === v ? null : v)).chat); } catch (x) { setErr(errMessage(x)); } };
   const mo = m.moment;
@@ -40,6 +41,7 @@ function Reply({ m, chatId, onChat, onSeek, onAgain, last }) {
           <Markdown text={m.text} />
           {line && <p className={`pf-small pf-moment-basis ${mo.covered ? '' : 'weak'}`}>{line}</p>}
           {mo && mo.rewatch && <button type="button" className="pf-btn sm ghost pf-moment-rewatch" onClick={() => onSeek(mo.rewatch.from)}><Icon name="repeat" size={14} />Watch {mmss(mo.rewatch.from)}–{mmss(mo.rewatch.to)} again</button>}
+          {mo && TUTOR_ENABLED && unitId && <Link className="pf-btn sm ghost pf-moment-rewatch" to={`/platform/student/tutor?unit=${encodeURIComponent(unitId)}&t=${mo.t}&q=${encodeURIComponent(asked || 'Draw and explain what is happening at this moment')}`}><Icon name="board" size={14} />Draw it for me</Link>}
         </div>
         {mo && <div className="pf-crate">
           <button type="button" aria-label="Helpful" aria-pressed={m.feedback === 'up'} onClick={() => rate('up')}>👍</button>
@@ -136,7 +138,7 @@ export default function AskMoment({ unit, player, pausedAt = null }) {
         <div className="pf-moment-log" ref={log} aria-live="polite">
           {msgs.map((m, k) => (m.role === 'student'
             ? <div key={m.i} className="pf-cmsg me"><div className="pf-cbub">{m.moment && <button type="button" className="pf-moment-at" onClick={() => seek(m.moment.t)} aria-label={`Go to ${mmss(m.moment.t)} in the video`}>{mmss(m.moment.t)}</button>}{m.text}{m.moment && m.moment.image && <span className="pf-small pf-muted"> · with a screenshot</span>}</div></div>
-            : <Reply key={m.i} m={m} chatId={chat.id} onChat={c => setState(s => ({ ...s, chat: c }))} onSeek={seek} onAgain={(f, at) => send(f, at)} last={k === msgs.length - 1} />))}
+            : <Reply key={m.i} m={m} chatId={chat.id} unitId={unit.id} asked={(msgs[k - 1] && msgs[k - 1].role === 'student' && msgs[k - 1].text) || ''} onChat={c => setState(s => ({ ...s, chat: c }))} onSeek={seek} onAgain={(f, at) => send(f, at)} last={k === msgs.length - 1} />))}
           {busy === 'ask' && <p className="pf-small pf-muted" role="status">The coach is looking at that moment…</p>}
         </div>
       )}

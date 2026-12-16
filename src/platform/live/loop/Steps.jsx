@@ -9,6 +9,7 @@ import { usePlatform } from '../../data/store';
 import { studentApi, errMessage } from '../liveApi';
 import Player from '../video/Player';
 import AskMoment from '../video/AskMoment';
+import { TUTOR_ENABLED } from '../tutor/config';
 
 // One step of the week in full: what and why, the video, practice places, practice questions, links back to the lessons, and
 // done / skip. Used on each day's page.
@@ -45,6 +46,7 @@ function Video({ unit, act }) {
       </div>
       <div className="pf-row pf-wrap" style={{ gap: 8, marginTop: 8 }}>
         <a className="pf-btn sm ghost" href={v.watchUrl} target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+        {TUTOR_ENABLED && <Link className="pf-btn sm ghost" to={`/platform/student/tutor?step=${encodeURIComponent(unit.id)}&q=${encodeURIComponent(`Explain “${String(unit.topic || unit.title).replace(/^(Watch|Learn|Try|Practise|Practice):\s*/i, '')}” on the board`)}`}><Icon name="board" size={14} />Draw it for me</Link>}
         {unit.status === 'todo' && <button type="button" className="pf-btn sm ghost" disabled={busy} onClick={another}>{busy ? 'Finding another…' : 'Show me a different video'}</button>}
       </div>
       {err && <p className="pf-small" role="alert" style={{ color: 'var(--coral)', margin: '6px 0 0' }}>{err}</p>}
