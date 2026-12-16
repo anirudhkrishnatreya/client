@@ -5,16 +5,19 @@ import { Card, CardHead, Icon, PageHead, Pill } from '../../ui/kit';
 import { fmtDate } from '../../ui/format';
 import { coachApi, errMessage } from '../liveApi';
 import Markdown from '../coach/Markdown';
+import { basisLine } from '../video/AskMoment';
+import { mmss, watchAt } from '../video/youtube';
 
 // The AI coach: a study companion that knows the student's plan. The server builds what it knows, checks every action card and
 // quiz, keeps to the daily limit and handles safety; this page shows the conversation and sends the student's choices.
 const FOCUS_STARTERS = {
   step: ['Explain this simply', 'Give me a real-life example', 'Quiz me on this'],
   task: ['Help me get started', 'Break it into small steps', 'What should I check before handing it in?'],
-  check: ['Go over what I got wrong', 'Quiz me again on the hard parts']
+  check: ['Go over what I got wrong', 'Quiz me again on the hard parts'],
+  video: ['Explain that part more simply', 'Give me an example', 'Quiz me on this part']
 };
 const KIND = { explain: 'Explained', quiz: 'Practice quiz', plan: 'Planning', career: 'Careers', support: 'Support', reflect: 'Reflecting', other: '' };
-const FOCUS_LABEL = { step: 'About a step', task: 'About a task', check: 'About your assessment' };
+const FOCUS_LABEL = { step: 'About a step', task: 'About a task', check: 'About your assessment', video: 'About a video' };
 
 /** A practice quiz from the coach: marked here, the result goes back into the chat. Never counted anywhere. */
 function Quiz({ chatId, index, quiz, result, onChat, onAsk }) {
@@ -96,7 +99,7 @@ function ProposalCard({ chat, m, onChat }) {
 
 function Bubble({ m, chat, last, mentor, onChat, onAsk }) {
   const [err, setErr] = useState('');
-  if (m.role === 'student') return <div className="pf-cmsg me"><div className="pf-cbub">{m.text}</div></div>;
+  if (m.role === 'student') return <div className="pf-cmsg me"><div className="pf-cbub">{m.moment && <span className="pf-moment-at static">{mmss(m.moment.t)}</span>}{m.text}</div></div>;
   const rate = async v => { setErr(''); try { onChat((await coachApi.feedback(chat.id, m.i, m.feedback === v ? null : v)).chat); } catch (x) { setErr(errMessage(x)); } };
   return (
     <div className={`pf-cmsg coach${m.kind === 'safety' ? ' safety' : ''}`}>
@@ -105,6 +108,8 @@ function Bubble({ m, chat, last, mentor, onChat, onAsk }) {
         <div className="pf-cbub">
           {KIND[m.kind] && <span className="pf-ckind">{KIND[m.kind]}</span>}
           <Markdown text={m.text} />
+          {m.moment && basisLine(m.moment) && <p className={`pf-small pf-moment-basis ${m.moment.covered ? '' : 'weak'}`}>{basisLine(m.moment)}</p>}
+          {m.moment && m.moment.rewatch && watchAt(m.moment.videoId, m.moment.rewatch.from) && <a className="pf-btn sm ghost pf-moment-rewatch" href={watchAt(m.moment.videoId, m.moment.rewatch.from)} target="_blank" rel="noopener noreferrer"><Icon name="repeat" size={14} />Watch {mmss(m.moment.rewatch.from)}–{mmss(m.moment.rewatch.to)} again</a>}
           {m.quiz.length > 0 && <Quiz chatId={chat.id} index={m.i} quiz={m.quiz} result={m.quizResult} onChat={onChat} onAsk={onAsk} />}
           {m.proposal && <ProposalCard chat={chat} m={m} onChat={onChat} />}
           {m.actions.length > 0 && <div className="pf-cacts">{m.actions.map((a, k) => <ActionCard key={k} chatId={chat.id} index={m.i} k={k} a={a} mentor={mentor} onChat={onChat} />)}</div>}

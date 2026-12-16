@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon, Pill } from '../../ui/kit';
 import { loopApi, messageFor, TYPE_LABEL, TYPE_TONE, fmtMinutes } from './loopApi';
@@ -7,6 +7,9 @@ import { LessonNotes } from './Notes';
 import { Comments } from '../observe/Together';
 import { usePlatform } from '../../data/store';
 import { studentApi, errMessage } from '../liveApi';
+import Player from '../video/Player';
+import AskMoment from '../video/AskMoment';
+import { TUTOR_ENABLED } from '../tutor/config';
 
 // One step of the week in full: what and why, the video, practice places, practice questions, links back to the lessons, and
 // done / skip. Used on each day's page.
@@ -18,13 +21,18 @@ const SAFE_EMBED = /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{
 function Video({ unit, act }) {
   const v = unit.video;
   const [playing, setPlaying] = useState(false);
+  const [pausedAt, setPausedAt] = useState(null);
+  const player = useRef(null);
+  const askable = Boolean(v.askable) && SAFE_EMBED.test(v.embedUrl);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const another = async () => { setBusy(true); setErr(''); setPlaying(false); try { await act(() => loopApi.anotherVideo(unit.id)); } catch (e) { setErr(messageFor(e)); } finally { setBusy(false); } };
   return (
     <div className="pf-video">
       <div className="pf-video-head">
-        {playing && SAFE_EMBED.test(v.embedUrl)
+        {playing && askable
+          ? <Player ref={player} videoId={v.videoId} start={v.start} end={v.end} title={v.title} embedUrl={v.embedUrl} onPause={() => { const t = player.current && player.current.time(); if (Number.isFinite(t)) setPausedAt(Math.floor(t)); }} />
+          : playing && SAFE_EMBED.test(v.embedUrl)
           ? <div className="pf-video-frame"><iframe src={v.embedUrl} title={v.title} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
           : <button type="button" className="pf-video-thumb" onClick={() => setPlaying(true)} aria-label={`Play: ${v.title}`}><img src={v.thumb} alt="" loading="lazy" /><span className="pf-play" aria-hidden="true"><Icon name="play" size={22} /></span></button>}
         <div className="pf-video-meta">
@@ -38,9 +46,11 @@ function Video({ unit, act }) {
       </div>
       <div className="pf-row pf-wrap" style={{ gap: 8, marginTop: 8 }}>
         <a className="pf-btn sm ghost" href={v.watchUrl} target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+        {TUTOR_ENABLED && <Link className="pf-btn sm ghost" to={`/platform/student/tutor?step=${encodeURIComponent(unit.id)}&q=${encodeURIComponent(`Explain “${String(unit.topic || unit.title).replace(/^(Watch|Learn|Try|Practise|Practice):\s*/i, '')}” on the board`)}`}><Icon name="board" size={14} />Draw it for me</Link>}
         {unit.status === 'todo' && <button type="button" className="pf-btn sm ghost" disabled={busy} onClick={another}>{busy ? 'Finding another…' : 'Show me a different video'}</button>}
       </div>
       {err && <p className="pf-small" role="alert" style={{ color: 'var(--coral)', margin: '6px 0 0' }}>{err}</p>}
+      {playing && askable && <AskMoment key={v.videoId} unit={unit} player={player} pausedAt={pausedAt} />}
     </div>
   );
 }

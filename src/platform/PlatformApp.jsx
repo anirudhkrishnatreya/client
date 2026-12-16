@@ -36,6 +36,7 @@ import LiveParentReports from './live/parent/Reports';
 import LiveParentMentor from './live/parent/Mentor';
 import { REC_ENABLED } from './live/careers/config';
 import { LOOP_ENABLED } from './live/loop/config';
+import { TUTOR_ENABLED } from './live/tutor/config';
 import { PAY_ENABLED } from '../pay/payApi';
 import './theme/platform.css';
 import '@fontsource/dm-sans/400.css';
@@ -72,6 +73,7 @@ const Matches = lazy(() => import('./live/careers/Matches'));
 const Shortlist = lazy(() => import('./live/careers/Shortlist'));
 const Situation = lazy(() => import('./live/careers/Situation'));
 const LoopGoal = lazy(() => import('./live/loop/LoopGoal'));
+const LiveTutor = lazy(() => import('./live/tutor/LiveTutor'));
 const LoopPlan = lazy(() => import('./live/loop/LoopPlan'));
 const LoopRoadmap = lazy(() => import('./live/loop/LoopRoadmap'));
 const LoopPortfolio = lazy(() => import('./live/loop/LoopPortfolio'));
@@ -152,6 +154,7 @@ export default function PlatformApp() {
           : <><Route path="goal" element={<LiveGoal />} /><Route path="plan" element={soon.plan} /></>}
         {PAY_ENABLED && <><Route path="billing" element={later(<Billing />)} /><Route path="billing/receipt/:id" element={later(<Receipt />)} /></>}
         <Route path="tasks" element={<LiveStudentTasks />} /><Route path="about" element={<AboutMe />} />
+        {TUTOR_ENABLED && <Route path="tutor" element={later(<LiveTutor />)} />}
         <Route path="assessments" element={<LiveAssessments />} /><Route path="library" element={LOOP_ENABLED ? <LiveLibrary /> : <StudentLibrary live />} /><Route path="reports" element={<LiveReports />} /><Route path="mentor" element={<LiveMentor />} /><Route path="coach" element={<CoachHQ />} /><Route path="mentor-view" element={<MyMentorView />} />
         {REC_ENABLED && <>
           <Route path="careers" element={later(<Matches />)} /><Route path="explore" element={later(<Explore />)} /><Route path="explore/:slug" element={later(<Occupation />)} />

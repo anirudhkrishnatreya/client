@@ -1,13 +1,15 @@
 import { REC_ENABLED } from '../live/careers/config';
 import { LOOP_ENABLED } from '../live/loop/config';
 import { PAY_ENABLED } from '../../pay/payApi';
+import { TUTOR_ENABLED } from '../live/tutor/config';
 
 // Sidebar structure for each role.
 export const NAV = {
   student: [
     { section: 'Learn', items: [
       { to: '', label: 'Overview', icon: 'home', end: true }, { to: 'about', label: 'About me', icon: 'user' }, { to: 'goal', label: 'My goal', icon: 'target' }, { to: 'plan', label: 'Weekly plan', icon: 'calendar' },
-      { to: 'tasks', label: 'Tasks', icon: 'tasks', badge: 'tasks' }, { to: 'assessments', label: 'Assessments', icon: 'clipboard' }, { to: 'library', label: 'Learning library', icon: 'book' }] },
+      { to: 'tasks', label: 'Tasks', icon: 'tasks', badge: 'tasks' }, { to: 'assessments', label: 'Assessments', icon: 'clipboard' }, { to: 'library', label: 'Learning library', icon: 'book' },
+      ...(TUTOR_ENABLED ? [{ to: 'tutor', label: 'Live tutor', icon: 'board' }] : [])] },
     { section: 'Grow', items: [
       ...(LOOP_ENABLED ? [{ to: 'portfolio', label: 'My portfolio', icon: 'award' }] : []),
       ...(PAY_ENABLED ? [{ to: 'billing', label: 'My plan', icon: 'bolt' }] : []),
