@@ -9,6 +9,26 @@ import { WeekTab, LogTab } from './Summary';
 import { StatusPill } from '../SessionParts';
 import { useLiveEvent } from '../events';
 import Markdown from '../coach/Markdown';
+import { mmss, watchAt } from '../video/youtube';
+
+/** Where the student asked about their lesson videos (no words: those are in the chats below), and spots they keep getting stuck on. */
+export function VideoMoments({ moments, name }) {
+  if (!moments || !moments.length) return null;
+  return (
+    <div className="pf-moments-mentor">
+      <h4 style={{ fontSize: 15, margin: '6px 0' }}>Where {name} paused to ask about a video (last 14 days)</h4>
+      <ul className="pf-list" style={{ marginBottom: 12 }}>{moments.map(v => (
+        <li key={v.videoId} className="pf-small" style={{ display: 'block' }}>
+          <b>{v.videoTitle}</b>{v.topic ? <span className="pf-muted"> · {v.topic}</span> : null} · {v.questions} question{v.questions === 1 ? '' : 's'}
+          <div className="pf-row pf-wrap" style={{ gap: 6, marginTop: 4 }}>
+            {v.stuck.map(s => <a key={s.from} className="pf-pill coral" href={watchAt(v.videoId, s.from) || undefined} target="_blank" rel="noopener noreferrer" title="Open the video at this moment">Stuck at {s.label} · asked {s.count} times</a>)}
+            {v.asks.filter(x => !v.stuck.some(s => x.t >= s.from && x.t <= s.to)).slice(0, 6).map(x => <a key={`${x.t}-${x.at}`} className="pf-pill grey" href={watchAt(v.videoId, x.t) || undefined} target="_blank" rel="noopener noreferrer">{mmss(x.t)}</a>)}
+          </div>
+        </li>))}
+      </ul>
+    </div>
+  );
+}
 
 const A = { submitted: ['leaf', 'Done'], in_progress: ['gold', 'Started'], not_started: ['grey', 'Not started'] };
 const ST = { todo: 'To do', doing: 'In progress', review: 'With mentor', done: 'Done' };
@@ -90,13 +110,14 @@ function CoachTab({ studentId, name }) {
           {c.kind === 'morning' && <span>energy {c.energy}/5 · {c.minutes} min</span>}{c.kind === 'evening' && <span>{c.done} step{c.done === 1 ? '' : 's'} ticked{c.confidence ? ` · sure ${c.confidence}/5` : ''}</span>}{c.kind === 'weekly' && c.wish && <span>wants next week: {c.wish}</span>}</li>)}</ul></>}
       {(d.changes || []).length > 0 && <><h4 style={{ fontSize: 15, margin: '6px 0' }}>Changes the coach made at {name}’s request</h4>
         <ul className="pf-small" style={{ marginTop: 0, paddingLeft: 18, marginBottom: 12 }}>{d.changes.slice(0, 6).map(c => <li key={c.id} className={c.undone ? 'pf-strike' : ''}>{c.lines.join('; ')}</li>)}</ul></>}
+      <VideoMoments moments={d.moments} name={name} />
       <p className="pf-small" style={{ marginTop: 0 }}>This week: <b>{d.week.chats}</b> chat{d.week.chats === 1 ? '' : 's'}, <b>{d.week.replies}</b> repl{d.week.replies === 1 ? 'y' : 'ies'}{kinds.length ? ` (mostly ${kinds.slice(0, 3).map(([k, n]) => `${COACH_KIND[k] || k} ${n}`).join(', ')})` : ''}.</p>
       {d.chats.length === 0 ? <Empty icon="sparkles" title="No coach chats yet">When {name} talks to the AI coach, the chats appear here, read-only.</Empty> :
         d.chats.map(c => (
           <details key={c.id} className="pf-coach-read">
             <summary><b>{c.title}</b> <span className="pf-small pf-muted">· {new Date(c.lastAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {c.messages.length} messages</span>{c.flagged && <> <Pill tone="coral">Support</Pill></>}{c.sharedAt && <> <Pill tone="sky">Shared with you</Pill></>}</summary>
             <div className="pf-coach-log" style={{ maxHeight: 420 }}>{c.messages.map(m => (
-              <div key={m.i} className={`pf-cmsg ${m.role === 'student' ? 'me' : 'coach'}`}><div className="pf-cbub">{m.role === 'coach' ? <Markdown text={m.text} /> : m.text}
+              <div key={m.i} className={`pf-cmsg ${m.role === 'student' ? 'me' : 'coach'}`}><div className="pf-cbub">{m.role === 'student' && m.moment && <span className="pf-moment-at static">{mmss(m.moment.t)}</span>}{m.role === 'coach' ? <Markdown text={m.text} /> : m.text}
                 {m.quiz.length > 0 && <p className="pf-small pf-muted" style={{ margin: '6px 0 0' }}>Practice quiz, {m.quiz.length} questions{m.quizResult ? `: ${m.quizResult.score} of ${m.quizResult.of} right` : ', not answered'}.</p>}</div></div>))}</div>
           </details>))}
       <p className="pf-small pf-faint">Read-only. {name} is told on the coach page that you can read these chats.</p>

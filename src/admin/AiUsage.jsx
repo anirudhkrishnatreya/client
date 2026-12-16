@@ -4,6 +4,34 @@ import { PageSkeleton } from '../platform/live/loop/Loader';
 import { adminApi, errOf, money, num, when } from './adminApi';
 import { Kpi, CapBar, DayBars, UsageTable, Section } from './common';
 
+const VIDEO_STATUS = { ready: 'Read', queued: 'Waiting', reading: 'Reading now', failed: 'Failed, will retry', unavailable: 'Will not be read' };
+
+/** Lesson videos read for "Ask about this moment": the queue (most-watched first), what reading cost, and why any could not be read. */
+function LessonVideos() {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  // an older server without this, or a role that cannot see it: the section is simply not shown
+  const load = () => adminApi.videos().then(r => setD(r.data)).catch(e => { const st = e && e.response && e.response.status; if (st !== 404 && st !== 403) setErr(errOf(e)); });
+  useEffect(() => { load(); }, []);
+  const reread = async id => { setErr(''); try { await adminApi.rereadVideo(id); load(); } catch (e) { setErr(errOf(e)); } };
+  if (!d && !err) return null;
+  const s = d && d.settings;
+  return (
+    <Section title="Lesson videos read for “Ask about this moment”" icon="video" style={{ marginBottom: 18 }}>
+      {err && <p className="pf-small" role="alert">{err}</p>}
+      {d && <>
+        <p className="pf-small pf-muted" style={{ marginTop: 0 }}>Reading is <b>{s.on ? 'on' : 'off'}</b>{s.on ? ` · ${s.readsToday} of ${s.perDay} read today` : ' (needs VIDEO_READ=on and a Gemini key)'}. Each video is read once and shared by every student who watches it.{Object.keys(d.totals).length > 0 && ` ${Object.entries(d.totals).map(([k, v]) => `${VIDEO_STATUS[k] || k}: ${v.videos}`).join(' · ')} · spent ${money(Object.values(d.totals).reduce((a, v) => a + v.usd, 0))}.`}</p>
+        {d.videos.length === 0 ? <p className="pf-small pf-muted" style={{ margin: 0 }}>No student has opened a lesson video with this switched on yet.</p> : (
+          <div className="pf-tablewrap"><table className="pf-atable"><thead><tr><th>Video</th><th className="r">Opens</th><th className="r">Minutes</th><th>Status</th><th className="r">Cost</th><th /></tr></thead>
+            <tbody>{d.videos.slice(0, 25).map(v => <tr key={v.videoId}><td><a href={`https://www.youtube.com/watch?v=${v.videoId}`} target="_blank" rel="noopener noreferrer">{v.title || v.videoId}</a>{v.channel ? <span className="pf-muted"> · {v.channel}</span> : null}{v.error ? <div className="pf-small pf-muted">{v.error}</div> : null}</td>
+              <td className="r">{num(v.demand)}</td><td className="r">{v.minutes ?? '—'}</td><td>{VIDEO_STATUS[v.status] || v.status}</td><td className="r">{money(v.costUsd)}</td>
+              <td>{['failed', 'unavailable', 'ready'].includes(v.status) && <button type="button" className="pf-btn sm ghost" onClick={() => reread(v.videoId)}>{v.status === 'ready' ? 'Read again' : 'Try again'}</button>}</td></tr>)}</tbody></table></div>
+        )}
+      </>}
+    </Section>
+  );
+}
+
 /** AI spend and tokens over a period: by day, by task, by model, by account, and recent errors. */
 export default function AiUsage() {
   const [days, setDays] = useState(30);
@@ -42,6 +70,7 @@ export default function AiUsage() {
             <p className="pf-small pf-muted" style={{ margin: '8px 0 0' }}>A rise for one task means its instructions need work.</p></div>
         )}
       </Section>
+      <LessonVideos />
       <Section title="Recent errors" icon="alert">
         {d.errors.length === 0 ? <p className="pf-small pf-muted" style={{ margin: 0 }}>No errors in this period.</p> : (
           <div className="pf-tablewrap"><table className="pf-atable"><thead><tr><th>When</th><th>Task</th><th>Model</th><th>Error</th><th>Account</th></tr></thead>
