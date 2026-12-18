@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { W, H, FONT, titleMarks, marksFor, linkMarks, seedOf, setTextScale } from './layout';
+import { useDoodles } from './doodles';
 
 // The whiteboard. Shows the scene of the step being said: what earlier steps drew is already there, and this step's things are
 // drawn as it is spoken, one after another, timed to the sentence (`duration`). Nothing here talks to the server.
@@ -63,7 +64,9 @@ function Board({ steps, scenes, current, status, duration, stepStart, title = ''
     return () => ro.disconnect();
   }, []);
 
-  // every step of this scene up to the current one, as groups of marks (worked out once per step)
+  // every step of this scene up to the current one, as groups of marks (worked out once per step, and again when a pack of
+  // drawings arrives)
+  const pics = useDoodles();
   const cache = useRef(new Map());
   const built = useMemo(() => {
     setTextScale(ts);
@@ -71,7 +74,7 @@ function Board({ steps, scenes, current, status, duration, stepStart, title = ''
     const out = [];
     steps.forEach((s, j) => {
       if (s.scene !== sceneIdx || j > current) return;
-      const key = `${ts}|${j}|${scenes[s.scene] || ''}|${s.say}|${JSON.stringify(s.draw)}`;
+      const key = `${pics}|${ts}|${j}|${scenes[s.scene] || ''}|${s.say}|${JSON.stringify(s.draw)}`;
       let groups = cache.current.get(key);
       if (!groups) { groups = stepMarks(s, items); cache.current.set(key, groups); }
       else s.draw.forEach(a => { if (PLACED.has(a.type)) items.set(a.id, a); });
@@ -84,7 +87,7 @@ function Board({ steps, scenes, current, status, duration, stepStart, title = ''
     const bubbles = new Map([...latest.values()].map(({ j }) => [j, []]));
     latest.forEach(({ j, a }) => { const g = Object.assign(linkMarks(a, items), { bubbleOn: a.on }); if (g.length) bubbles.get(j).push(g); });
     return out.map(({ j, groups }) => ({ j, groups: [...groups.filter(g => !g.bubbleOn), ...(bubbles.get(j) || [])] }));
-  }, [steps, scenes, sceneIdx, current, ts]);
+  }, [steps, scenes, sceneIdx, current, ts, pics]);
   const heading = useMemo(() => { setTextScale(ts); return titleMarks(scenes[sceneIdx] || title, seedOf(scenes[sceneIdx] || title)); }, [scenes, sceneIdx, title, ts]);
   const [thinking, setThinking] = useState(false);
   useEffect(() => {

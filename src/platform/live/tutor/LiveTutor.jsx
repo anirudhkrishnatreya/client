@@ -21,6 +21,32 @@ function ensureTutorFont() {
   document.head.appendChild(l);
 }
 
+/**
+ * "Wrong picture?": after an answer, the student can say a doodle did not fit. The tutor's picture finder learns from it (two
+ * students reporting the same picture stop it being drawn for those words), and an admin sees it for review.
+ */
+function WrongPicture({ sessionId, answer, steps }) {
+  const [open, setOpen] = useState(false);
+  const [sent, setSent] = useState(() => new Set());
+  const [note, setNote] = useState('');
+  const seen = new Set();
+  const pics = steps.slice(answer.from).flatMap(s => s.draw).filter(a => a.type === 'doodle' && !seen.has(a.id) && seen.add(a.id));
+  if (!pics.length || !Number.isInteger(answer.turn)) return null;
+  const send = async a => {
+    setNote('');
+    try { await tutorApi.wrongPicture(sessionId, { turn: answer.turn, item: a.id }); setSent(x => new Set(x).add(a.id)); setNote('Thanks. The tutor will learn a better picture for that.'); }
+    catch (e) { setNote(errMessage(e, 'That could not be sent. Please try again.')); }
+  };
+  if (!open) return <button type="button" className="pf-btn sm ghost pf-tb-wrongpic" onClick={() => setOpen(true)}><Icon name="flag" size={13} />Wrong picture?</button>;
+  return (
+    <div className="pf-tb-wrongpic-row">
+      <span className="pf-small pf-muted">Which picture didn’t fit?</span>
+      <div className="pf-chip-row">{pics.map(a => <button key={a.id} type="button" className="pf-chip" disabled={sent.has(a.id)} aria-pressed={sent.has(a.id)} onClick={() => send(a)}>{sent.has(a.id) ? '✓ ' : ''}{(a.label || String(a.name).replace(/_/g, ' ')).toLowerCase()}</button>)}</div>
+      {note && <span className="pf-small pf-muted" role="status">{note}</span>}
+    </div>
+  );
+}
+
 /** The sentence being said, with the words lit up as they are spoken. */
 function Captions({ snap }) {
   const step = snap.current >= 0 ? snap.steps[snap.current] : null;
@@ -55,6 +81,7 @@ export default function LiveTutor() {
   const [safety, setSafety] = useState('');
   const [err, setErr] = useState('');
   const [demo, setDemo] = useState(false);
+  const [answer, setAnswer] = useState({ turn: null, from: 0 });      // the latest answer: its turn in the session, its first step
   const player = useRef(null);
   const abort = useRef(null);
   const heardRef = useRef(null);
@@ -101,6 +128,8 @@ export default function LiveTutor() {
       if (!s) { s = await tutorApi.start({ level, language, source: sourceFromUrl() || undefined }); setSession(s); }
     } catch (e) { setErr(errMessage(e, 'The tutor could not start. Please try again.')); return; }
     if (!session) player.current.reset(); else player.current.next();
+    const from = player.current.steps.length;
+    setAnswer({ turn: null, from });
     const heard = heardRef.current; heardRef.current = null;
     const ctrl = new AbortController(); abort.current = ctrl;
     setStreaming(true);
@@ -109,7 +138,8 @@ export default function LiveTutor() {
       await streamTurn(s.id, { text: question, via, ...(Number.isInteger(heard) ? { heard } : {}) }, {
         signal: ctrl.signal,
         onEvent: ev => {
-          if (ev.type === 'scene' || ev.type === 'step') player.current.add(ev);
+          if (ev.type === 'turn') setAnswer({ turn: ev.i, from });
+          else if (ev.type === 'scene' || ev.type === 'step') player.current.add(ev);
           else if (ev.type === 'safety') setSafety(ev.text);
           else if (ev.type === 'error') setErr(ev.message || 'The tutor stopped. Please ask again.');
           else if (ev.type === 'end') { ended = true; player.current.end({ check: ev.check, followups: ev.followups || [], ready: Boolean(ev.ready) }); }
@@ -160,6 +190,7 @@ export default function LiveTutor() {
       setSession(s); setLevel(s.level);
       const last = s.turns[s.turns.length - 1];
       setAsked(last ? last.asked : '');
+      setAnswer({ turn: last ? s.turns.length - 1 : null, from: s.turns.slice(0, -1).flatMap(t => t.events).filter(e => e.kind === 'step').length });
       player.current.load(s.turns.flatMap(t => t.events), last ? { check: last.check, followups: last.followups } : null);
     } catch (e) { setErr(errMessage(e)); }
   };
@@ -217,6 +248,7 @@ export default function LiveTutor() {
               {meta.check && <p style={{ margin: 0 }}><b>Quick check:</b> {meta.check}</p>}
               {(meta.followups || []).length > 0 && <div className="pf-chip-row">{meta.followups.map(f => <button key={f} type="button" className="pf-chip" onClick={() => ask(f)}>{f}</button>)}</div>}
               {meta.ready && <span className="pf-small pf-faint">A ready-made lesson: another student asked this before, so it came at once.</span>}
+              {session && !demo && <WrongPicture key={`${session.id}-${answer.turn}`} sessionId={session.id} answer={answer} steps={snap.steps} />}
             </div>
           )}
 

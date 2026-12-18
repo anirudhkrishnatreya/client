@@ -25,6 +25,7 @@ import Admins from './Admins';
 import Payments from './Payments';
 import Settings from './Settings';
 import Mentors from './Mentors';
+import Doodles from './Doodles';
 
 const fail = (status, data) => Object.assign(new Error('x'), { response: { status, data } });
 const at = path => render(
@@ -39,6 +40,7 @@ const at = path => render(
         <Route path="admins" element={<Admins />} />
         <Route path="settings" element={<Settings />} />
         <Route path="mentors" element={<Mentors />} />
+        <Route path="pictures" element={<Doodles />} />
       </Route>
     </Routes>
   </MemoryRouter>
@@ -270,5 +272,45 @@ describe('mentors', () => {
     await user.selectOptions(screen.getByLabelText('Mentor for Ravi Kumar'), 'm1');
     await user.click(screen.getByRole('button', { name: 'Assign' }));
     await waitFor(() => expect(calls.find(c => c.method === 'put').body).toEqual({ mentorId: 'm1' }));
+  });
+});
+
+describe('tutor pictures', () => {
+  const MISS = { id: 'm1', key: 'water cycle', subject: 'Nature and Earth', said: ['water cycle', 'the water cycle'], count: 7, reports: 0, reported: null, state: 'new', lastQuestion: 'How does rain form?', lastAt: '2026-12-17T10:00:00Z',
+    guesses: [{ doodle: 'cloud_rain', subject: 'Nature and Earth', pack: null, score: 0.5, how: 'words' }] };
+  const PICS = {
+    library: { version: 'c7e30ec65b', source: 'hand + Tabler', total: 1036, hand: 83, core: 146, bySubject: { 'Nature and Earth': 90 }, subjects: ['Nature and Earth'] },
+    settings: { mode: 'find', meaning: false, meaningMin: 0.6 },
+    health: { days: 30, totals: { exact: 60, learned: 5, phrase: 20, score: 10, again: 0, miss: 5 }, pictures: 100, missRate: 5, daily: [{ day: '2026-12-17', found: { miss: 5 }, pictures: 100 }], timings: { p50: 0.04, p99: 0.3 } },
+    review: [MISS], wanted: [], learned: { total: 0, rows: [] }
+  };
+  it('shows how pictures were found; a missed word is matched to a doodle, searched, or marked for drawing', async () => {
+    meAs('admin');
+    routes['get /admin/doodles'] = PICS;
+    routes['post /admin/doodles/words'] = { success: true };
+    routes['post /admin/doodles/misses/m1'] = { success: true };
+    routes['get /admin/doodles/search'] = { results: [{ doodle: 'water_cycle', subject: 'Nature and Earth', pack: null, score: null, how: 'name' }] };
+    const user = userEvent.setup();
+    at('/admin/pictures');
+    expect(await screen.findByText('95%')).toBeInTheDocument();
+    expect(screen.getByText('5% became a labelled box')).toBeInTheDocument();
+    expect(screen.getByText('“water cycle”')).toBeInTheDocument();
+    expect(screen.getByText(/not found 7×/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /cloud rain/ }));
+    await waitFor(() => expect(calls.find(c => c.url === '/admin/doodles/words').body).toEqual({ key: 'water cycle', subject: '', doodle: 'cloud_rain' }));
+    await user.type(screen.getByLabelText('Find a doodle for water cycle'), 'water');
+    await user.click(screen.getByLabelText(/only in Nature and Earth lessons/));
+    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await user.click(await screen.findByRole('button', { name: /water cycle$/ }));
+    await waitFor(() => expect(calls.filter(c => c.url === '/admin/doodles/words').pop().body).toEqual({ key: 'water cycle', subject: 'Nature and Earth', doodle: 'water_cycle' }));
+    await user.click(screen.getByRole('button', { name: 'Needs a new drawing' }));
+    await waitFor(() => expect(calls.find(c => c.url === '/admin/doodles/misses/m1').body).toEqual({ state: 'wanted' }));
+  });
+  it('a viewer sees the numbers but cannot change a word', async () => {
+    meAs('viewer');
+    routes['get /admin/doodles'] = PICS;
+    at('/admin/pictures');
+    expect(await screen.findByText('Your role can look but not change these.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Needs a new drawing' })).toBeDisabled();
   });
 });

@@ -2,6 +2,7 @@
 // the three voices (the server's, this device's, or silent with captions), listening, and the player that keeps drawing and
 // speaking in step. The audio is the clock: a step's drawing is timed to its sentence, and the next step starts when it ends.
 import api, { API_URL } from '../../../api';
+import { ensureDoodles } from './doodles';
 
 export { TUTOR_ENABLED } from './config';
 const T = '/v2/me/tutor';
@@ -13,7 +14,8 @@ export const tutorApi = {
   update: (id, body) => api.patch(`${T}/sessions/${id}`, body).then(r => r.data.session),
   remove: id => api.delete(`${T}/sessions/${id}`).then(r => r.data),
   listen: body => api.post(`${T}/listen`, body).then(r => r.data),
-  voice: body => api.post(`${T}/voice`, body, { responseType: 'blob' }).then(r => r.data)
+  voice: body => api.post(`${T}/voice`, body, { responseType: 'blob' }).then(r => r.data),
+  wrongPicture: (id, body) => api.post(`${T}/sessions/${id}/wrong-picture`, body).then(r => r.data)
 };
 
 const readCookie = name => (document.cookie.split('; ').find(c => c.startsWith(`${name}=`)) || '').split('=')[1];
@@ -165,6 +167,7 @@ export class TutorPlayer {
       if (this.sceneNow < 0) { this.scenes.push(''); this.sceneNow = 0; }
       this.steps.push({ say: ev.say, draw: ev.draw || [], scene: this.sceneNow });
     });
+    ensureDoodles(this.steps.flatMap(s => s.draw)).catch(() => {});    // the board redraws as packs arrive
     Object.assign(this, { current: this.steps.length - 1, status: 'done', streamDone: true, meta });
     this.emit();
   }
@@ -178,6 +181,7 @@ export class TutorPlayer {
       if (this.sceneNow < 0) { this.scenes.push(''); this.sceneNow = 0; }
       const step = { say: ev.say, draw: ev.draw || [], scene: this.sceneNow };
       step.media = this.voice.prepare(ev.say).catch(() => null);      // fetched now, so it is ready when its turn comes
+      step.pics = ensureDoodles(step.draw).catch(() => null);         // its drawings too, while the voice is being made
       this.steps.push(step);
       this.kick();
       this.emit();
@@ -200,7 +204,8 @@ export class TutorPlayer {
     this.status = 'starting';
     const step = this.steps[i];
     if (!step.media) step.media = this.voice.prepare(step.say).catch(() => null);
-    const media = await step.media;
+    // the voice, and the step's drawings (never waited on for more than a moment: a placeholder shows until they come)
+    const [media] = await Promise.all([step.media, step.pics ? Promise.race([step.pics, new Promise(res => setTimeout(res, 1500))]) : null]);
     if (token !== this.token || this.status === 'stopped') return;
     this.current = i;
     this.status = 'playing';

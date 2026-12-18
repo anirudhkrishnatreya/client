@@ -43,7 +43,8 @@ export const ACTIONS = {
   'user.disable': 'Paused an account', 'user.enable': 'Restored an account', 'user.sign-out': 'Signed an account out everywhere', 'user.password.reset-email': 'Sent a password reset email',
   'user.password.temporary': 'Set a temporary password', 'user.verify-email': 'Confirmed an email by hand', 'user.ai-limit': 'Changed an AI limit', 'user.delete': 'Deleted an account', 'user.assign-mentor': 'Assigned a mentor',
   'mentor.create': 'Added a mentor', 'loop.feedback.reply': 'Replied to a “not fair”', 'loop.quality-pass.start': 'Started a quality check', 'org.create': 'Added a school', 'org.dpa': 'Recorded a DPA',
-  'cohort.create': 'Added a class', 'cohort.status': 'Changed a class', 'counsellor.create': 'Added a counsellor'
+  'cohort.create': 'Added a class', 'cohort.status': 'Changed a class', 'counsellor.create': 'Added a counsellor',
+  'doodle.word': 'Matched words to a tutor picture', 'doodle.block': 'Blocked a tutor picture for some words', 'doodle.word.remove': 'Removed a learned picture word'
 };
 const detailText = d => (d ? Object.entries(d).filter(([, v]) => v !== undefined && v !== null && v !== false).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' · ') : '');
 

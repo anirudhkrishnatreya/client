@@ -2,7 +2,7 @@
 // board.js) becomes a list of marks (sketchy paths from rough.js, and handwritten text), in the order they are drawn. The board is
 // 1000 x 600: a title band, then 4 columns (A-D) by 3 rows (1-3).
 import rough from 'roughjs';
-import { DOODLES } from './doodles';
+import { drawingOf } from './doodles';
 
 export const W = 1000, H = 600, TOP = 78;
 const COLS = 'ABCD', CW = W / 4, CH = (H - TOP) / 3;
@@ -86,8 +86,10 @@ export function marksFor(item) {
   const labelH = item.label ? 22 : 0;
   switch (item.type) {
     case 'doodle': {
-      const parts = DOODLES[item.name] || DOODLES.question;
-      const { k, ox, oy } = doodleGeo(r, labelH);
+      const parts = drawingOf(item.name);
+      const { k, ox, oy, size } = doodleGeo(r, labelH);
+      // its drawing is still on its way (or could not be loaded): a light ring where it goes, and the label
+      if (!parts) return [...paths(gen.ellipse(ox + size / 2, oy + size / 2, size * 0.8, size * 0.8, opt(s, { stroke: '#c9cfdb', strokeWidth: 1.6, roughness: 1.4 }))), ...labelMark(r, item.label || String(item.name || '').replace(/_/g, ' '))];
       const marks = [];
       parts.forEach((p, i) => {
         const o = opt(s + i, { strokeWidth: 2.2 / k, roughness: 0.9, ...(p.fill ? { fill: p.fill, fillStyle: 'hachure', hachureGap: 7 / k, fillWeight: 1.4 / k, hachureAngle: -41 } : {}) });

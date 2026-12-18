@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build:site": "vite build && node scripts/prerender.mjs",
-    "og-image": "node scripts/og-image.mjs"
+    "og-image": "node scripts/og-image.mjs",
+    "doodles": "node scripts/build-doodles.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.0",

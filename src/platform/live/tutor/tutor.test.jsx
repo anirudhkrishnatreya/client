@@ -18,7 +18,8 @@ vi.mock('../../../api', () => {
   return { API_URL: '/api', default: { get: handle('get'), post: handle('post'), put: handle('put'), patch: handle('patch'), delete: handle('delete') } };
 });
 
-import { DOODLES, DOODLE_NAMES } from './doodles';
+import { drawingOf, knownCount, loadPack, packsFor, ensureDoodles, forgetPacks, HAND_DOODLES } from './doodles';
+import { CORE_DOODLES, LIBRARY_VERSION } from './doodles.core';
 import { cellRect, wrap, marksFor, linkMarks, titleMarks, W, H } from './layout';
 import { TutorPlayer, streamTurn, estimateMs } from './engine';
 import { stepMarks, schedule } from './Board';
@@ -31,13 +32,65 @@ const STEPS = [
   { type: 'step', say: 'Blue bounces the most.', draw: [{ type: 'box', id: 'blue', at: 'C2', text: 'BLUE SCATTERS' }, { type: 'bubble', on: 'blue', text: 'BOING!' }, { type: 'highlight', on: 'blue' }] }
 ];
 
+// The packs on disk, served to the store the way the site would serve them.
+const PACKS = path.resolve(__dirname, '../../../../public/doodles');
+const diskFetch = (seen = []) => async url => {
+  seen.push(url);
+  const file = path.join(PACKS, url.replace(/^.*\/doodles\//, ''));
+  if (!fs.existsSync(file)) return { ok: false, status: 404, json: async () => ({}) };
+  return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(file, 'utf8')) };
+};
+
 describe('the doodles and the board geometry', () => {
   const server = path.resolve(__dirname, '../../../../../server/services/tutor/doodles.json');
-  it.skipIf(!fs.existsSync(server))('every doodle the server may ask for has a drawing here, and no others', () => {
-    const lib = JSON.parse(fs.readFileSync(server, 'utf8'));
-    const list = [...lib.hand, ...Object.values(lib.subjects).flat()];
-    expect(list.length).toBeGreaterThanOrEqual(500);
-    expect([...DOODLE_NAMES].sort()).toEqual([...list].sort());
+  const lib = fs.existsSync(server) ? JSON.parse(fs.readFileSync(server, 'utf8')) : null;
+  afterEach(() => forgetPacks());
+
+  it.skipIf(!lib)('every doodle the server may name is shipped or in the pack it names, and the builds match', async () => {
+    expect(lib.doodles.length).toBeGreaterThanOrEqual(1000);
+    expect(lib.version).toBe(LIBRARY_VERSION);
+    const files = JSON.parse(fs.readFileSync(path.join(PACKS, 'files.json'), 'utf8'));
+    expect(files.version).toBe(LIBRARY_VERSION);
+    lib.doodles.forEach(d => {
+      if (d.style === 'hand') { expect(HAND_DOODLES[d.id], d.id).toBeTruthy(); return; }
+      expect(d.pack, d.id).toMatch(/^[a-z]+-\d+\.[0-9a-f]{10}$/);
+      expect(files.files).toContain(`${d.pack}.json`);
+      if (d.core) expect(CORE_DOODLES[d.id], d.id).toBeTruthy();
+    });
+    const packs = [...new Set(lib.doodles.map(d => d.pack).filter(Boolean))];
+    await Promise.all(packs.map(p => loadPack(p, { fetchImpl: diskFetch() })));
+    lib.doodles.forEach(d => expect(drawingOf(d.id), d.id).toBeTruthy());
+    expect(knownCount()).toBe(lib.doodles.length);
+  });
+
+  it('a pack loads once, only for doodles not here yet, and a bad name or a failed load does no harm', async () => {
+    const seen = [];
+    const fetchImpl = diskFetch(seen);
+    const file = fs.readdirSync(PACKS).find(f => /^physics-1\.[0-9a-f]{10}\.json$/.test(f));
+    const pack = file.replace(/\.json$/, '');
+    const name = Object.keys(JSON.parse(fs.readFileSync(path.join(PACKS, file), 'utf8'))).find(n => !CORE_DOODLES[n] && !HAND_DOODLES[n]);
+    const draw = [{ type: 'doodle', name, pack }, { type: 'doodle', name: 'sun' }, { type: 'box', text: 'x' }];
+    expect(drawingOf(name)).toBeNull();
+    expect(packsFor(draw)).toEqual([pack]);
+    await Promise.all([ensureDoodles(draw, { fetchImpl }), ensureDoodles(draw, { fetchImpl })]);
+    expect(seen).toEqual([`/doodles/${file}`]);
+    expect(drawingOf(name)).toBeTruthy();
+    expect(packsFor(draw)).toEqual([]);
+    expect(await loadPack('../../etc/passwd', { fetchImpl })).toBe(false);
+    vi.useFakeTimers();
+    try {
+      const gone = loadPack('maths-9.0123456789', { fetchImpl });
+      await vi.advanceTimersByTimeAsync(500);
+      expect(await gone).toBe(false);
+    } finally { vi.useRealTimers(); }
+    expect(seen.filter(u => u.includes('maths-9'))).toHaveLength(2);
+  });
+
+  it('a doodle whose drawing has not come yet is a light ring with its label', () => {
+    const marks = marksFor({ type: 'doodle', id: 'x', at: 'B2', name: 'not_loaded_yet', label: 'MAGNET' });
+    expect(marks.filter(m => m.kind === 'path').every(m => m.stroke === '#c9cfdb')).toBe(true);
+    expect(marks.some(m => m.kind === 'path')).toBe(true);
+    expect(marks.find(m => m.kind === 'text').lines[0]).toBe('MAGNET');
   });
 
   it('cells tile the board under the title; wide things take two; text wraps by words', () => {
@@ -49,7 +102,7 @@ describe('the doodles and the board geometry', () => {
   });
 
   it('every doodle and every kind of thing turns into marks inside the board', () => {
-    DOODLE_NAMES.forEach(name => {
+    Object.keys({ ...CORE_DOODLES, ...HAND_DOODLES }).forEach(name => {
       const marks = marksFor({ type: 'doodle', id: name, at: 'B2', name, label: name });
       expect(marks.filter(m => m.kind === 'path').length).toBeGreaterThan(0);
       expect(marks.find(m => m.kind === 'text').lines[0]).toBe(name.toUpperCase().replace(/_/g, '_'));
@@ -64,7 +117,6 @@ describe('the doodles and the board geometry', () => {
       expect(marks.length).toBeGreaterThan(0);
       marks.filter(m => m.kind === 'text').forEach(m => { expect(m.x).toBeGreaterThanOrEqual(0); expect(m.x).toBeLessThanOrEqual(W); });
     });
-    expect(Object.keys(DOODLES)).toHaveLength(DOODLE_NAMES.length);
   });
 
   it('arrows, bubbles, rings and crosses join things already on the board; a missing one draws nothing', () => {
@@ -197,6 +249,20 @@ describe('the tutor page', () => {
     expect(document.querySelectorAll('.pf-tb-board path').length).toBeGreaterThanOrEqual(20);
     expect(screen.getByText('BOING!')).toBeTruthy();
     expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toEqual({ text: 'Why is the sky blue?', via: 'typed' });
+  });
+
+  it('after an answer, a student can say which picture was wrong; it is sent once with the turn and the doodle', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    routes['post /v2/me/tutor/sessions/s1/wrong-picture'] = { success: true };
+    show();
+    await userEvent.type(await screen.findByLabelText('Your question'), 'Why is the sky blue?');
+    await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(20000); });
+    await userEvent.click(await screen.findByRole('button', { name: /Wrong picture\?/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'sunlight' }));
+    expect(await screen.findByText(/learn a better picture/)).toBeTruthy();
+    expect(calls.filter(c => c.url === '/v2/me/tutor/sessions/s1/wrong-picture').map(c => c.body)).toEqual([{ turn: 0, item: 'sun' }]);
+    expect(screen.getByRole('button', { name: '✓ sunlight' }).disabled).toBe(true);
   });
 
   it('a question asked while the tutor talks cuts in, and says how much was heard', async () => {

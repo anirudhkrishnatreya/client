@@ -1,6 +1,6 @@
 // The doodles drawn by hand for the tutor: simple line drawings in a 100 x 100 box (some with a fill colour), made sketchy by
 // rough.js when drawn. Each is a list of parts ({ d: SVG path, fill?: colour, transform? }). The rest of the library comes from
-// Tabler Icons (doodles.generated.js); doodles.js joins the two.
+// Tabler Icons: the most used ship in doodles.core.js, the rest load in packs from /doodles/; doodles.js joins them.
 const circle = (cx, cy, r) => `M${cx + r} ${cy}a${r} ${r} 0 1 1-${2 * r} 0a${r} ${r} 0 1 1 ${2 * r} 0`;
 const rays = (cx, cy, r1, r2, n) => Array.from({ length: n }, (_, k) => { const a = (k / n) * Math.PI * 2; return `M${(cx + r1 * Math.cos(a)).toFixed(1)} ${(cy + r1 * Math.sin(a)).toFixed(1)}L${(cx + r2 * Math.cos(a)).toFixed(1)} ${(cy + r2 * Math.sin(a)).toFixed(1)}`; }).join('');
 const star = (cx, cy, r1, r2) => `${Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + (k * Math.PI) / 5; const r = k % 2 ? r2 : r1; return `${k ? 'L' : 'M'}${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`; }).join('')}Z`;

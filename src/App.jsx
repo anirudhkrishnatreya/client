@@ -28,6 +28,7 @@ const AdminSignIn     = lazyPage(() => import('./admin/AdminSignIn'));
 const AdminShell      = lazyPage(() => import('./admin/AdminShell'));
 const AdminOverview   = lazyPage(() => import('./admin/Overview'));
 const AdminAi         = lazyPage(() => import('./admin/AiUsage'));
+const AdminPictures   = lazyPage(() => import('./admin/Doodles'));
 const AdminUsers      = lazyPage(() => import('./admin/Users'));
 const AdminUserPage   = lazyPage(() => import('./admin/UserDetail'));
 const AdminLoop       = lazyPage(() => import('./admin/Loop'));
@@ -151,6 +152,7 @@ function AppRoutes() {
       <Route path="/admin"          element={<RequireAdmin><AdminShell /></RequireAdmin>}>
         <Route index                element={<AdminOverview />} />
         <Route path="ai"            element={<AdminAi />} />
+        <Route path="pictures"      element={<AdminPictures />} />
         <Route path="users"         element={<AdminUsers />} />
         <Route path="users/:id"     element={<AdminUserPage />} />
         <Route path="loop"          element={<AdminLoop />} />
