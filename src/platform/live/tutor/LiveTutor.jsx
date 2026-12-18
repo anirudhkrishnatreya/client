@@ -169,7 +169,7 @@ export default function LiveTutor() {
     if (listening) { if (ear.current) ear.current.stop(); return; }
     if (busy) cutIn();
     setErr(''); setListening(true); setText('');
-    ear.current = listenOnce({ language, onPartial: setText, onFinal: t => ask(t, 'spoken'), onError: setErr, onEnd: () => setListening(false) });
+    ear.current = listenOnce({ language, server: Boolean(home && home.listen), onPartial: setText, onFinal: t => ask(t, 'spoken'), onError: setErr, onEnd: () => setListening(false) });
   };
 
   const playDemo = async () => {

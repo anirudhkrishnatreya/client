@@ -21,7 +21,7 @@ vi.mock('../../../api', () => {
 import { drawingOf, knownCount, loadPack, packsFor, ensureDoodles, forgetPacks, HAND_DOODLES } from './doodles';
 import { CORE_DOODLES, LIBRARY_VERSION } from './doodles.core';
 import { cellRect, wrap, marksFor, linkMarks, titleMarks, W, H } from './layout';
-import { TutorPlayer, streamTurn, estimateMs } from './engine';
+import { TutorPlayer, streamTurn, estimateMs, listenOnce, resetListening, LISTEN_SAYS } from './engine';
 import { stepMarks, schedule } from './Board';
 import LiveTutor from './LiveTutor';
 
@@ -219,6 +219,87 @@ describe('reading the streamed answer', () => {
   it('a refusal before the answer comes back like any other API error', async () => {
     const fetchImpl = async () => streamed(['{"code":"TUTOR_LIMIT","details":{"tutor":"You have used today’s 15 whiteboard questions."}}'], 429);
     await expect(streamTurn('s1', { text: 'Why?' }, { onEvent: () => {}, fetchImpl })).rejects.toMatchObject({ response: { status: 429, data: { code: 'TUTOR_LIMIT' } } });
+  });
+});
+
+describe('listening', () => {
+  // a fake browser recognition that fails with `error` (or hears `heard`), a fake microphone and recorder
+  const fakeRecognition = ({ error, heard }) => class {
+    start() { setTimeout(() => { if (error) this.onerror({ error }); else this.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: heard }], { isFinal: true })] }); this.onend(); }, 0); }
+    stop() { this.onend(); }
+  };
+  class FakeRecorder {
+    constructor() { this.state = 'inactive'; this.mimeType = 'audio/webm'; }
+    start() { this.state = 'recording'; }
+    stop() { this.state = 'inactive'; this.ondataavailable({ data: new Blob([new Uint8Array(4000)], { type: 'audio/webm' }) }); this.onstop(); }
+  }
+  let saved;
+  beforeEach(() => {
+    calls.length = 0; resetListening();
+    saved = { SR: window.SpeechRecognition, WSR: window.webkitSpeechRecognition, MR: window.MediaRecorder, md: navigator.mediaDevices, AC: window.AudioContext };
+    window.MediaRecorder = FakeRecorder; window.AudioContext = undefined;
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: vi.fn(async () => ({ getTracks: () => [{ stop() {} }] })) } });
+  });
+  afterEach(() => {
+    window.SpeechRecognition = saved.SR; window.webkitSpeechRecognition = saved.WSR; window.MediaRecorder = saved.MR; window.AudioContext = saved.AC;
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: saved.md });
+  });
+  const run = opts => {
+    const got = { errors: [], final: null, ended: 0 };
+    const done = new Promise(res => {
+      got.ear = listenOnce({ server: true, ...opts, onError: m => { got.errors.push(m); setTimeout(res, 0); }, onFinal: t => { got.final = t; res(); }, onEnd: () => { got.ended += 1; } });
+    });
+    return { got, done };
+  };
+
+  it('the browser hears it itself when it can', async () => {
+    window.SpeechRecognition = fakeRecognition({ heard: 'why is the sky blue' });
+    const { got, done } = run();
+    await done;
+    expect(got.final).toBe('why is the sky blue');
+    expect(calls.some(c => c.url.endsWith('/listen'))).toBe(false);
+  });
+
+  it('when the browser’s speech service fails (Brave, no network to it), it carries on through the server, and keeps doing so', async () => {
+    routes['post /v2/me/tutor/listen'] = { success: true, text: 'what is a cell' };
+    window.SpeechRecognition = fakeRecognition({ error: 'network' });
+    const first = run();
+    await waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled());
+    await new Promise(r => setTimeout(r, 0));
+    first.got.ear.stop();
+    await first.done;
+    expect(first.got.errors).toEqual([]);
+    expect(first.got.final).toBe('what is a cell');
+    expect(calls.find(c => c.url === '/v2/me/tutor/listen').body).toMatchObject({ language: 'english', audio: expect.stringMatching(/^data:audio\/webm;base64,/) });
+    const second = run();                                       // the next time it goes straight to the server
+    expect(second.got.ear.kind).toBe('recorder');
+  });
+
+  it('without a server to fall back on, the reason is said plainly; a blocked or missing microphone says how to fix it', async () => {
+    window.SpeechRecognition = fakeRecognition({ error: 'network' });
+    const a = run({ server: false });
+    await a.done;
+    expect(a.got.errors).toEqual([LISTEN_SAYS.service]);
+    window.SpeechRecognition = fakeRecognition({ error: 'not-allowed' });
+    const b = run();
+    await b.done;
+    expect(b.got.errors).toEqual([LISTEN_SAYS.blocked]);
+    window.SpeechRecognition = undefined; window.webkitSpeechRecognition = undefined;
+    navigator.mediaDevices.getUserMedia = vi.fn(async () => { throw Object.assign(new Error('x'), { name: 'NotFoundError' }); });
+    const c = run();
+    await c.done;
+    expect(c.got.errors).toEqual([LISTEN_SAYS.nomic]);
+  });
+
+  it('a server refusal (today’s limit) is passed on as the server said it', async () => {
+    routes['post /v2/me/tutor/listen'] = Object.assign(new Error('x'), { response: { status: 429, data: { code: 'TUTOR_LIMIT', details: { voice: 'You have used today’s listening.' } } } });
+    window.SpeechRecognition = undefined; window.webkitSpeechRecognition = undefined;
+    const { got, done } = run();
+    await waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled());
+    await new Promise(r => setTimeout(r, 0));
+    got.ear.stop();
+    await done;
+    expect(got.errors).toEqual(['You have used today’s listening.']);
   });
 });
 

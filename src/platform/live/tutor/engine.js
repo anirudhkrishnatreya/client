@@ -248,47 +248,120 @@ export class TutorPlayer {
 export const browserRecognition = () => (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)) || null;
 export const canRecord = () => typeof window !== 'undefined' && typeof window.MediaRecorder !== 'undefined' && Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
+// Why a listen failed, said plainly. On a Mac the browser itself also needs the microphone in System Settings → Privacy & Security
+// → Microphone; when it doesn't have it, the site permission still says "allowed" but no sound comes.
+const MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform || navigator.userAgent || '');
+const SYSTEM = MAC ? ' On a Mac, also allow your browser in System Settings → Privacy & Security → Microphone.' : '';
+export const LISTEN_SAYS = {
+  blocked: `The microphone is blocked for this site. Allow it from the icon at the left of the address bar, then try again.${SYSTEM}`,
+  nomic: `No microphone was found, or another app is using it.${SYSTEM}`,
+  service: 'This browser’s speech service isn’t available. Please type instead.',
+  unheard: 'I couldn’t hear that. Try again, or type instead.',
+  cannot: 'This browser can’t listen. Please type instead.'
+};
+// The browser's recognition failed in a way that trying again won't fix (Brave and some other Chromium browsers have no speech
+// service; Safari needs Siri or Dictation on): from then on, on this page, the server listens instead.
+const BROKEN = new Set(['network', 'service-not-allowed', 'language-not-supported', 'bad-grammar']);
+let browserBroken = false;
+export const resetListening = () => { browserBroken = false; };
+
+/** Records up to 30 seconds (stopping by itself after a pause once something was said) and the server turns it into text. */
+function recordOnce({ language, onPartial, onFinal, onError, onEnd }) {
+  let recorder = null, stream = null, started = 0, stopTimer = null, ctx = null, watch = null, stopped = false;
+  const chunks = [];
+  const stop = () => { stopped = true; clearTimeout(stopTimer); clearInterval(watch); if (recorder && recorder.state === 'recording') recorder.stop(); };
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(s => {
+    stream = s;
+    if (stopped) { s.getTracks().forEach(t => t.stop()); onEnd(); return; }
+    recorder = new MediaRecorder(s);
+    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = async () => {
+      clearInterval(watch);
+      stream.getTracks().forEach(t => t.stop());
+      if (ctx) ctx.close().catch(() => {});
+      const seconds = Math.min(30, Math.max(1, Math.round((Date.now() - started) / 1000)));
+      const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+      if (blob.size < 800) { onEnd(); onError(LISTEN_SAYS.unheard); return; }
+      onPartial('…');
+      try {
+        const audio = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+        const { text } = await tutorApi.listen({ audio, seconds, language });
+        onPartial('');
+        onEnd(); if (text) onFinal(text); else onError(LISTEN_SAYS.unheard);
+      } catch (e) {
+        onPartial(''); onEnd();
+        const d = e && e.response && e.response.data;
+        onError(d && d.details ? Object.values(d.details).flat().join('. ') : LISTEN_SAYS.unheard);
+      }
+    };
+    started = Date.now();
+    recorder.start();
+    onPartial('');
+    stopTimer = setTimeout(stop, 30000);
+    // stop by itself after about 1.5 s of quiet once the student has spoken (tapping the mic again also stops it)
+    const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+    if (AC) {
+      try {
+        ctx = new AC();
+        const an = ctx.createAnalyser(); an.fftSize = 1024;
+        ctx.createMediaStreamSource(s).connect(an);
+        const buf = new Uint8Array(an.fftSize);
+        let spoke = false, quietSince = Date.now();
+        watch = setInterval(() => {
+          an.getByteTimeDomainData(buf);
+          let sum = 0; for (let k = 0; k < buf.length; k += 1) { const v = (buf[k] - 128) / 128; sum += v * v; }
+          const loud = Math.sqrt(sum / buf.length) > 0.035;
+          if (loud) { spoke = true; quietSince = Date.now(); } else if (spoke && Date.now() - quietSince > 1500) stop();
+        }, 100);
+      } catch { /* no pause detection: tap to stop, or 30 seconds */ }
+    }
+  }).catch(e => {
+    const name = e && e.name;
+    onEnd();
+    onError(name === 'NotFoundError' || name === 'NotReadableError' || name === 'OverconstrainedError' ? LISTEN_SAYS.nomic : LISTEN_SAYS.blocked);
+  });
+  return { stop, kind: 'recorder' };
+}
+
 /**
- * Listens once. With the browser's recognition, `onPartial` gets the words as they come and `onFinal` the sentence. Without it,
- * up to 30 seconds are recorded and the server turns them into text. Returns { stop } to end listening early.
+ * Listens once. With the browser's recognition, `onPartial` gets the words as they come and `onFinal` the sentence. Without it (or
+ * when it turns out not to work here, and `server` says the server can listen), the speech is recorded and the server turns it into
+ * text. Returns { stop } to end listening early.
  */
-export function listenOnce({ language = 'english', onPartial = () => {}, onFinal, onError, onEnd = () => {} }) {
+export function listenOnce({ language = 'english', onPartial = () => {}, onFinal, onError, onEnd = () => {}, server = false }) {
+  const args = { language, onPartial, onFinal, onError, onEnd };
+  const canServer = server && canRecord();
   const R = browserRecognition();
-  if (R) {
-    const rec = new R();
-    rec.lang = LANG[language] || 'en-IN'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    let final = '';
+  if (R && !browserBroken) {
+    let rec, inner = null, switched = false, final = '';
+    const toServer = () => { browserBroken = true; switched = true; };
+    try {
+      rec = new R();
+      rec.lang = LANG[language] || 'en-IN'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    } catch {
+      if (canServer) { browserBroken = true; return recordOnce(args); }
+      onError(LISTEN_SAYS.cannot); onEnd(); return { stop: () => {} };
+    }
     rec.onresult = e => {
       let interim = '';
       for (let k = e.resultIndex; k < e.results.length; k += 1) { const t = e.results[k][0].transcript; if (e.results[k].isFinal) final += t; else interim += t; }
       onPartial((final + interim).trim());
     };
-    rec.onerror = e => { if (e.error !== 'aborted' && e.error !== 'no-speech') onError(e.error === 'not-allowed' ? 'The microphone is blocked. Allow it in the browser, or type instead.' : 'I couldn’t hear that. Try again, or type instead.'); };
-    rec.onend = () => { onEnd(); if (final.trim()) onFinal(final.trim()); };
-    rec.start();
-    return { stop: () => rec.stop(), kind: 'browser' };
-  }
-  if (!canRecord()) { onError('This browser can’t listen. Please type instead.'); onEnd(); return { stop: () => {} }; }
-  let recorder = null, stream = null, started = 0, stopTimer = null;
-  const chunks = [];
-  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(s => {
-    stream = s;
-    recorder = new MediaRecorder(s);
-    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-    recorder.onstop = async () => {
-      stream.getTracks().forEach(t => t.stop());
-      const seconds = Math.min(30, Math.max(1, Math.round((Date.now() - started) / 1000)));
-      const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
-      onPartial('…');
-      try {
-        const audio = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
-        const { text } = await tutorApi.listen({ audio, seconds, language });
-        onEnd(); if (text) onFinal(text); else onError('I couldn’t hear that. Try again, or type instead.');
-      } catch { onEnd(); onError('I couldn’t hear that. Try again, or type instead.'); }
+    rec.onerror = e => {
+      if (e.error === 'aborted' || e.error === 'no-speech') return;
+      if (BROKEN.has(e.error) && canServer) { toServer(); return; }
+      onError(e.error === 'not-allowed' ? LISTEN_SAYS.blocked : e.error === 'audio-capture' ? LISTEN_SAYS.nomic : BROKEN.has(e.error) ? LISTEN_SAYS.service : LISTEN_SAYS.unheard);
     };
-    started = Date.now();
-    recorder.start();
-    stopTimer = setTimeout(() => recorder && recorder.state === 'recording' && recorder.stop(), 30000);
-  }).catch(() => { onError('The microphone is blocked. Allow it in the browser, or type instead.'); onEnd(); });
-  return { stop: () => { clearTimeout(stopTimer); if (recorder && recorder.state === 'recording') recorder.stop(); }, kind: 'recorder' };
+    rec.onend = () => {
+      if (switched) { inner = recordOnce(args); return; }                 // carry on listening, through the server this time
+      onEnd(); if (final.trim()) onFinal(final.trim());
+    };
+    try { rec.start(); } catch {
+      if (canServer) { browserBroken = true; return recordOnce(args); }
+      onError(LISTEN_SAYS.unheard); onEnd(); return { stop: () => {} };
+    }
+    return { stop: () => { if (inner) inner.stop(); else { switched = false; rec.stop(); } }, get kind() { return inner ? 'recorder' : 'browser'; } };
+  }
+  if (canServer) return recordOnce(args);
+  onError(LISTEN_SAYS.cannot); onEnd(); return { stop: () => {} };
 }

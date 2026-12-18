@@ -131,7 +131,7 @@ export const WORDS = {
   logic_xor: 'xor gate', logic_xnor: 'xnor gate',
   abacus: 'abacus, counting', calculator: 'calculator, calculation', plus: 'plus, addition, add, sum', minus: 'minus, subtraction, subtract, difference',
   divide: 'divide, division', equal: 'equals, equal to, equation', not_equal: 'not equal', percentage: 'percentage, percent, per cent',
-  square_root: 'square root, root', sum_sigma: 'sigma, summation', pi: 'pi, circle constant', infinity: 'infinity, infinite, endless',
+  square_root: 'square root', sum_sigma: 'sigma, summation', pi: 'pi, circle constant', infinity: 'infinity, infinite, endless',
   integral: 'integral, integration, calculus, area under curve', function_graph: 'graph of a function, curve, parabola, plotting', sine: 'sine, sin, trigonometry',
   cosine: 'cosine, cos', tangent: 'tangent, tan', greater_than: 'greater than', less_than: 'less than', average: 'average, mean',
   exponent: 'exponent, power, indices, squared, cubed', variable: 'variable, unknown x, algebra', matrix: 'matrix, matrices', tally: 'tally marks, counting',
