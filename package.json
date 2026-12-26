@@ -39,7 +39,7 @@
     "@vitejs/plugin-react": "^4.3.0",
     "gh-pages": "^6.3.0",
     "jsdom": "^25.0.1",
-    "puppeteer-core": "^25.19.0",
+    "puppeteer-core": "^26.3.0",
     "svgpath": "2.7.2",
     "vite": "^5.2.12",
     "vitest": "^2.1.9"
