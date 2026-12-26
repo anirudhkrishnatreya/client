@@ -15,6 +15,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # high and critical fail the build. Allowed until React Router 7 (a separate upgrade: 8 tests need navigation-timing changes):
+      # four React Router 6 advisories that need user-controlled navigation paths, SSR hydration or crafted URLs on our own page;
+      # this app navigates only to fixed paths (server/docs/PRODUCTION_READINESS.md §6.1)
+      - name: Dependency audit
+        run: npx --yes audit-ci@^7 --high --skip-dev --allowlist GHSA-wrjc-x8rr-h8h6 GHSA-337j-9hxr-rhxg GHSA-7m2v-44vx-v55w GHSA-x8j4-g9rr-8j87
       - run: npm test
       - run: npm run build
       - run: VITE_V4=on npm run build        # the v4 build must compile too

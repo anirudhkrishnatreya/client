@@ -119,11 +119,26 @@ describe('accounts', () => {
     await user.selectOptions(screen.getByLabelText('Sort'), 'aiSpend');
     await waitFor(() => expect(calls.filter(c => c.url === '/admin/console/users').pop().params).toMatchObject({ sort: 'aiSpend', page: 1 }));
   });
+  it('creates a pre-verified account with an email and password set by the admin', async () => {
+    meAs('admin');
+    routes['get /admin/console/users'] = { page: 1, limit: 25, total: 0, pages: 1, users: [] };
+    routes['post /admin/console/users'] = b => ({ success: true, user: { id: 'u99', name: b.fullName, email: b.email, role: b.role, status: 'active' } });
+    const user = userEvent.setup();
+    at('/admin/users');
+    await user.click(await screen.findByRole('button', { name: 'Create account' }));
+    await user.type(screen.getByLabelText('Full name'), 'Team Tester');
+    await user.type(screen.getByLabelText('Email'), 'team@imenteo.com');
+    await user.type(screen.getByLabelText('Password'), 'TeamPassw0rd1');
+    await user.selectOptions(screen.getByLabelText('Give access (optional)'), 'plan-3m');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await waitFor(() => expect(calls.find(c => c.method === 'post' && c.url === '/admin/console/users').body).toEqual({ fullName: 'Team Tester', email: 'team@imenteo.com', password: 'TeamPassw0rd1', role: 'student', grade: '11', grantProduct: 'plan-3m', unlimitedAi: true }));
+    expect(await screen.findByText(/Email is already confirmed/)).toBeInTheDocument();
+  });
   it('pausing needs a reason; a temporary password is shown once; deleting needs DELETE typed', async () => {
     meAs('superadmin');
     routes['get /admin/console/users/u1'] = DETAIL;
     routes['post /admin/console/users/u1/disable'] = { success: true };
-    routes['post /admin/console/users/u1/password'] = ({ mode }) => (mode === 'temporary' ? { success: true, temporaryPassword: 'Tmp4Pass9word' } : { success: true, sentTo: 'asha@example.com' });
+    routes['post /admin/console/users/u1/password'] = ({ mode }) => (mode === 'temporary' ? { success: true, temporaryPassword: 'Tmp4Pass9word' } : mode === 'custom' ? { success: true } : { success: true, sentTo: 'asha@example.com' });
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     const user = userEvent.setup();
     at('/admin/users/u1');
@@ -141,6 +156,10 @@ describe('accounts', () => {
     expect(await screen.findByText('Tmp4Pass9word')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Done' }));
     expect(screen.queryByText('Tmp4Pass9word')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Reset password' }));
+    await user.type(screen.getByLabelText('Custom password'), 'CustomPass123');
+    await user.click(screen.getByRole('button', { name: 'Set this password' }));
+    expect(await screen.findByText('Password updated and signed out everywhere.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Delete account' }));
     const del = screen.getByRole('button', { name: 'Delete permanently' });
     expect(del).toBeDisabled();

@@ -20,10 +20,11 @@ export const adminApi = {
   doodleWanted: () => api.get('/admin/doodles/wanted'),
   users: params => api.get(c('/users'), { params }),
   user: id => api.get(c(`/users/${id}`)),
+  createUser: body => api.post(c('/users'), body),
   disable: (id, reason) => api.post(c(`/users/${id}/disable`), { reason }),
   enable: id => api.post(c(`/users/${id}/enable`)),
   signOut: id => api.post(c(`/users/${id}/sign-out`)),
-  resetPassword: (id, mode) => api.post(c(`/users/${id}/password`), { mode }),
+  resetPassword: (id, mode, password) => api.post(c(`/users/${id}/password`), password !== undefined ? { mode, password } : { mode }),
   verifyEmail: id => api.post(c(`/users/${id}/verify-email`)),
   setAi: (id, body) => api.post(c(`/users/${id}/ai`), body),
   deleteUser: id => api.delete(`/admin/user/${id}`),
@@ -47,7 +48,7 @@ export const adminApi = {
 export const errOf = e => {
   const d = (e && e.response && e.response.data) || {};
   if (d.details && typeof d.details === 'object') { const v = Object.values(d.details)[0]; if (v) return Array.isArray(v) ? v.join(', ') : String(v); }
-  const known = { FORBIDDEN: 'Your admin role cannot do this.', NOT_ON_YOURSELF: 'You cannot change your own role or access here.', LAST_SUPERADMIN: 'There must always be at least one active superadmin.', ADMIN_EXISTS: 'An admin with this email or username already exists.', WRONG_PASSWORD: 'That is not your current password.', ADMIN_LOCKED: 'Too many wrong passwords. Try again in 15 minutes.' };
+  const known = { FORBIDDEN: 'Your admin role cannot do this.', NOT_ON_YOURSELF: 'You cannot change your own role or access here.', LAST_SUPERADMIN: 'There must always be at least one active superadmin.', ADMIN_EXISTS: 'An admin with this email or username already exists.', EMAIL_TAKEN: 'An account with this email already exists.', WRONG_PASSWORD: 'That is not your current password.', ADMIN_LOCKED: 'Too many wrong passwords. Try again in 15 minutes.' };
   return known[d.code] || d.error || 'Something went wrong. Please try again.';
 };
 

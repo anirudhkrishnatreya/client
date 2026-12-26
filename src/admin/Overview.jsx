@@ -24,6 +24,7 @@ export default function Overview() {
         <Kpi label="AI errors today" value={num(ai.today.errors)} sub={ai.enabled ? 'AI is on' : 'AI is switched off'} />
         <Kpi label="YouTube quota today" value={`${num(yt.unitsToday)}`} sub={yt.configured ? `of ${num(yt.dailyUnits)} units` : 'No YouTube key set'}><CapBar used={yt.unitsToday} cap={yt.dailyUnits} label="YouTube quota used today" /></Kpi>
         <Kpi label="All-time AI spend" value={money(ai.allTime.usd)} sub={`${num(ai.allTime.calls)} call${ai.allTime.calls === 1 ? '' : 's'}`} />
+        {o.storage && o.storage.usedMb != null && <Kpi label="Database storage" value={`${num(Math.round(o.storage.usedMb))} MB`} sub={`of ${num(o.storage.limitMb)} MB${o.storage.tight ? ' · nearly full: tutor voice is not being kept' : ''}`}><CapBar used={o.storage.usedMb} cap={o.storage.limitMb} label="Database storage used against its limit" /></Kpi>}
       </div>
 
       <div className="pf-grid g2" style={{ marginBottom: 18 }}>

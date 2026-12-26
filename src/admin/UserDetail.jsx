@@ -16,6 +16,7 @@ function Actions({ p, reload, me }) {
   const [reason, setReason] = useState('');
   const [confirm, setConfirm] = useState('');
   const [temp, setTemp] = useState(null);
+  const [customPw, setCustomPw] = useState('');
   const [product, setProduct] = useState('plan-3m');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,7 +51,11 @@ function Actions({ p, reload, me }) {
             <button type="button" className="pf-btn sm ghost" disabled={busy} onClick={() => { if (window.confirm('Set a new temporary password? Their current password stops working and they are signed out everywhere.')) run(async () => { const r = await adminApi.resetPassword(p.id, 'temporary'); setTemp(r.data.temporaryPassword); return r; }); }}>Set a temporary password</button>
             <button type="button" className="pf-btn sm ghost" onClick={() => setMode(null)}>Cancel</button>
           </div>
-          <p className="pf-small pf-muted" style={{ margin: '6px 0 0' }}>Use the temporary password only when their email does not work. Share it privately; ask them to change it.</p>
+          <form className="pf-row pf-wrap" style={{ gap: 8, marginTop: 10 }} onSubmit={e => { e.preventDefault(); run(() => adminApi.resetPassword(p.id, 'custom', customPw), () => { setCustomPw(''); return 'Password updated and signed out everywhere.'; }); }}>
+            <input className="pf-input" style={{ width: 240 }} type="text" autoComplete="new-password" aria-label="Custom password" placeholder="Or type a password (8+ chars)" value={customPw} onChange={e => setCustomPw(e.target.value)} />
+            <button type="submit" className="pf-btn sm ghost" disabled={busy || customPw.length < 8}>Set this password</button>
+          </form>
+          <p className="pf-small pf-muted" style={{ margin: '6px 0 0' }}>Custom and temporary passwords sign the account out everywhere. At least 8 characters with uppercase, lowercase and a number.</p>
         </div>
       )}
       {temp && (

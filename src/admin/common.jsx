@@ -40,8 +40,8 @@ export function UsageTable({ rows, first, firstLabel, link }) {
 export const ACTIONS = {
   'admin.login': 'Signed in', 'admin.login.failed': 'Failed sign-in', 'admin.login.lockout': 'Locked after wrong passwords', 'admin.login.locked': 'Tried to sign in while locked',
   'admin.create': 'Added an admin', 'admin.update': 'Changed an admin', 'admin.sign-out': 'Signed an admin out everywhere', 'admin.password.change': 'Changed own password',
-  'user.disable': 'Paused an account', 'user.enable': 'Restored an account', 'user.sign-out': 'Signed an account out everywhere', 'user.password.reset-email': 'Sent a password reset email',
-  'user.password.temporary': 'Set a temporary password', 'user.verify-email': 'Confirmed an email by hand', 'user.ai-limit': 'Changed an AI limit', 'user.delete': 'Deleted an account', 'user.assign-mentor': 'Assigned a mentor',
+  'user.create': 'Created an account', 'user.disable': 'Paused an account', 'user.enable': 'Restored an account', 'user.sign-out': 'Signed an account out everywhere', 'user.password.reset-email': 'Sent a password reset email',
+  'user.password.temporary': 'Set a temporary password', 'user.password.set': 'Set a password', 'user.verify-email': 'Confirmed an email by hand', 'user.ai-limit': 'Changed an AI limit', 'user.delete': 'Deleted an account', 'user.assign-mentor': 'Assigned a mentor',
   'mentor.create': 'Added a mentor', 'loop.feedback.reply': 'Replied to a “not fair”', 'loop.quality-pass.start': 'Started a quality check', 'org.create': 'Added a school', 'org.dpa': 'Recorded a DPA',
   'cohort.create': 'Added a class', 'cohort.status': 'Changed a class', 'counsellor.create': 'Added a counsellor',
   'doodle.word': 'Matched words to a tutor picture', 'doodle.block': 'Blocked a tutor picture for some words', 'doodle.word.remove': 'Removed a learned picture word'
